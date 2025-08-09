@@ -34,7 +34,7 @@ const AppContent = () => {
         <Route path="/tasks" element={
           <PrivateRoute>
             <>
-              <NavigationBar />
+             
               <Tasks />
             </>
           </PrivateRoute>
