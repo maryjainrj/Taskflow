@@ -1,10 +1,34 @@
+// src/components/Dashboard.jsx
 import React, { useState } from 'react';
-import { Container, Row, Col, Card, Button, Dropdown, Nav, Badge, ProgressBar } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, Nav, Badge, ProgressBar } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
+import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 
 const Dashboard = () => {
   const { currentUser, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathname = location.pathname;
+
+  // Nested route check
+  const hasChildRoute = pathname.startsWith('/dashboard/') && pathname !== '/dashboard';
+  const isRouteActive = (path) => pathname.startsWith(path);
+
+  // Prevents sidebar "Home" from staying active on child routes
+  const computedActiveKey = hasChildRoute ? undefined : activeTab;
+
+  // Sidebar handlers (no route changes for placeholder tabs)
+  const goHome = () => {
+    setActiveTab('overview');
+    navigate('/dashboard');
+  };
+
+  const goMessages = () => {
+    setActiveTab('messages');
+    navigate('/dashboard');
+  };
 
   const handleLogout = async () => {
     try {
@@ -14,17 +38,10 @@ const Dashboard = () => {
     }
   };
 
-  
-// useEffect(() => {
-//   fetch('http://localhost:5000/api/tasks')
-//     .then(res => res.json())
-//     .then(data => setTasks(data));
-// }, []);
-
   return (
     <div className="dashboard-container">
-      {/* Sidebar */}
       <div className="dashboard-layout">
+        {/* Sidebar */}
         <div className="dashboard-sidebar">
           <div className="sidebar-section">
             <div className="sidebar-header">
@@ -35,43 +52,46 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <Nav className="sidebar-nav" activeKey={activeTab}>
+          <Nav className="sidebar-nav" activeKey={computedActiveKey}>
             <Nav.Item>
-              <Nav.Link 
-                eventKey="overview" 
-                onClick={() => setActiveTab('overview')}
-                className="sidebar-nav-link"
+              <Nav.Link
+                eventKey="overview"
+                onClick={goHome}
+                className={`sidebar-nav-link ${!hasChildRoute && activeTab === 'overview' ? 'active' : ''}`}
               >
                 <i className="bi bi-house-door me-2"></i>
                 Home
               </Nav.Link>
             </Nav.Item>
+
             <Nav.Item>
-              <Nav.Link 
-                eventKey="messages" 
-                onClick={() => setActiveTab('messages')}
-                className="sidebar-nav-link"
+              <Nav.Link
+                eventKey="messages"
+                onClick={goMessages}
+                className={`sidebar-nav-link ${!hasChildRoute && activeTab === 'messages' ? 'active' : ''}`}
               >
                 <i className="bi bi-chat-dots me-2"></i>
                 Messages
                 <Badge bg="danger" className="ms-auto">3</Badge>
               </Nav.Link>
             </Nav.Item>
+
+            {/* Nested: Recreation */}
             <Nav.Item>
-              <Nav.Link 
-                eventKey="recreation" 
-                onClick={() => setActiveTab('recreation')}
-                className="sidebar-nav-link"
+              <Nav.Link
+                onClick={() => navigate('/dashboard/recreation')}
+                className={`sidebar-nav-link ${isRouteActive('/dashboard/recreation') ? 'active' : ''}`}
               >
                 <i className="bi bi-controller me-2"></i>
                 Recreation
               </Nav.Link>
             </Nav.Item>
+
+            {/* Nested: Tasks */}
             <Nav.Item>
-              <Nav.Link 
-                eventKey="tasks" 
-                onClick={() => setActiveTab('tasks')}
-                className="sidebar-nav-link"
+              <Nav.Link
+                onClick={() => navigate('/dashboard/tasks')}
+                className={`sidebar-nav-link ${isRouteActive('/dashboard/tasks') ? 'active' : ''}`}
               >
                 <i className="bi bi-check-circle me-2"></i>
                 Tasks
@@ -110,11 +130,11 @@ const Dashboard = () => {
             </Nav>
           </div>
 
-          {/* Logout Section at Bottom */}
+          {/* Logout */}
           <div className="sidebar-section mt-auto">
             <div className="sidebar-logout">
-              <Button 
-                variant="link" 
+              <Button
+                variant="link"
                 className="sidebar-logout-btn w-100 text-start"
                 onClick={handleLogout}
               >
@@ -128,13 +148,18 @@ const Dashboard = () => {
         {/* Main Content */}
         <div className="dashboard-main">
           <div className="dashboard-content">
-            {activeTab === 'overview' && (
+            {/* Overview */}
+            {!hasChildRoute && activeTab === 'overview' && (
               <Container fluid>
                 <div className="dashboard-header mb-4">
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
-                      <h1 className="dashboard-title">Good morning, {currentUser?.email?.split('@')[0]}!</h1>
-                      <p className="dashboard-subtitle text-muted">Here's what's happening with your projects today.</p>
+                      <h1 className="dashboard-title">
+                        Good morning, {currentUser?.email?.split('@')[0]}!
+                      </h1>
+                      <p className="dashboard-subtitle text-muted">
+                        Here's what's happening with your projects today.
+                      </p>
                     </div>
                     <Button className="btn-primary">
                       <i className="bi bi-plus-lg me-2"></i>
@@ -144,7 +169,7 @@ const Dashboard = () => {
                 </div>
 
                 <Row className="g-4">
-                  {/* Quick Stats */}
+                  {/* Stats */}
                   <Col lg={3} md={6}>
                     <Card className="dashboard-stat-card">
                       <Card.Body>
@@ -178,7 +203,7 @@ const Dashboard = () => {
                             </small>
                           </div>
                           <div className="stat-icon bg-info">
-                           <i className="bi bi-controller"></i>
+                            <i className="bi bi-controller"></i>
                           </div>
                         </div>
                       </Card.Body>
@@ -248,15 +273,16 @@ const Dashboard = () => {
                                 </div>
                               </div>
                               <div className="d-flex align-items-center">
-                                <ProgressBar 
-                                  now={75} 
-                                  className="me-3" 
-                                  style={{width: '100px', height: '6px'}}
+                                <ProgressBar
+                                  now={75}
+                                  className="me-3"
+                                  style={{ width: '100px', height: '6px' }}
                                 />
                                 <Badge bg="success">In Progress</Badge>
                               </div>
                             </div>
                           </div>
+
                           <div className="project-item">
                             <div className="d-flex align-items-center justify-content-between p-3">
                               <div className="d-flex align-items-center">
@@ -269,15 +295,16 @@ const Dashboard = () => {
                                 </div>
                               </div>
                               <div className="d-flex align-items-center">
-                                <ProgressBar 
-                                  now={45} 
-                                  className="me-3" 
-                                  style={{width: '100px', height: '6px'}}
+                                <ProgressBar
+                                  now={45}
+                                  className="me-3"
+                                  style={{ width: '100px', height: '6px' }}
                                 />
                                 <Badge bg="warning">Planning</Badge>
                               </div>
                             </div>
                           </div>
+
                           <div className="project-item">
                             <div className="d-flex align-items-center justify-content-between p-3">
                               <div className="d-flex align-items-center">
@@ -290,11 +317,11 @@ const Dashboard = () => {
                                 </div>
                               </div>
                               <div className="d-flex align-items-center">
-                                <ProgressBar 
-                                  now={100} 
+                                <ProgressBar
+                                  now={100}
                                   variant="success"
-                                  className="me-3" 
-                                  style={{width: '100px', height: '6px'}}
+                                  className="me-3"
+                                  style={{ width: '100px', height: '6px' }}
                                 />
                                 <Badge bg="success">Completed</Badge>
                               </div>
@@ -347,7 +374,7 @@ const Dashboard = () => {
                   </Col>
                 </Row>
 
-                {/* Additional Dashboard Sections */}
+                {/* Extras */}
                 <Row className="g-4 mt-2">
                   <Col lg={6}>
                     <Card className="dashboard-card">
@@ -420,27 +447,27 @@ const Dashboard = () => {
               </Container>
             )}
 
-            {activeTab !== 'overview' && (
+            {/* Placeholder tab content */}
+            {!hasChildRoute && activeTab !== 'overview' && (
               <Container fluid>
                 <div className="dashboard-header mb-4">
                   <h1 className="dashboard-title">
                     {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
                   </h1>
-                  <p className="dashboard-subtitle text-muted">
-                    This section is under development.
-                  </p>
+                  <p className="dashboard-subtitle text-muted">This section is under development.</p>
                 </div>
                 <Card className="dashboard-card">
                   <Card.Body className="text-center py-5">
                     <i className="bi bi-wrench fs-1 text-muted mb-3"></i>
                     <h5 className="text-muted">Coming Soon</h5>
-                    <p className="text-muted">
-                      We're working hard to bring you this feature.
-                    </p>
+                    <p className="text-muted">We're working hard to bring you this feature.</p>
                   </Card.Body>
                 </Card>
               </Container>
             )}
+
+            {/* Nested pages */}
+            {hasChildRoute && <Outlet />}
           </div>
         </div>
       </div>

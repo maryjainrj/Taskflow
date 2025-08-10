@@ -1,0 +1,116 @@
+/* eslint-disable react-refresh/only-export-components */
+// Per-user recreation stats with Firestore (wins per game)
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  increment as fbIncrement,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { app } from '../firebaseConfig';
+
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const RecreationStatsContext = createContext(null);
+
+export function RecreationStatsProvider({ children }) {
+  const [uid, setUid] = useState(null);
+  const [winsCache, setWinsCache] = useState({}); // { [gameKey]: number }
+  const [ready, setReady] = useState(false);
+
+  // auth state
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setUid(user ? user.uid : null);
+      setWinsCache({});
+      setReady(true);
+    });
+    return () => unsub();
+  }, []);
+
+  // user -> game doc ref
+  const userGameDocRef = useCallback(
+    (gameKey) => (uid ? doc(db, 'users', uid, 'recreationStats', gameKey) : null),
+    [uid]
+  );
+
+  // ensure doc exists
+  const ensureDoc = useCallback(
+    async (gameKey) => {
+      const ref = userGameDocRef(gameKey);
+      if (!ref) throw new Error('User not authenticated');
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, { wins: 0, lastUpdated: serverTimestamp() }, { merge: true });
+        return { wins: 0 };
+      }
+      return snap.data();
+    },
+    [userGameDocRef]
+  );
+
+  // read wins (with simple cache)
+  const getWins = useCallback(
+    async (gameKey) => {
+      if (!uid) return 0;
+      if (winsCache[gameKey] !== undefined) return winsCache[gameKey];
+      try {
+        const data = await ensureDoc(gameKey);
+        const wins = Number(data?.wins ?? 0);
+        setWinsCache((prev) => ({ ...prev, [gameKey]: wins }));
+        return wins;
+      } catch (err) {
+        console.error('getWins error:', err);
+        return 0;
+      }
+    },
+    [uid, winsCache, ensureDoc]
+  );
+
+  // increment wins
+  const incrementWins = useCallback(
+    async (gameKey) => {
+      if (!uid) return;
+      const ref = userGameDocRef(gameKey);
+      if (!ref) return;
+      try {
+        await ensureDoc(gameKey); // create if missing
+        await updateDoc(ref, { wins: fbIncrement(1), lastUpdated: serverTimestamp() });
+        setWinsCache((prev) => ({ ...prev, [gameKey]: Number(prev[gameKey] ?? 0) + 1 }));
+      } catch (err) {
+        console.error('incrementWins error:', err);
+      }
+    },
+    [uid, userGameDocRef, ensureDoc]
+  );
+
+  const value = useMemo(
+    () => ({ ready, uid, getWins, incrementWins }),
+    [ready, uid, getWins, incrementWins]
+  );
+
+  return (
+    <RecreationStatsContext.Provider value={value}>
+      {children}
+    </RecreationStatsContext.Provider>
+  );
+}
+
+export function useRecreationStats() {
+  const ctx = useContext(RecreationStatsContext);
+  if (!ctx) throw new Error('useRecreationStats must be used within RecreationStatsProvider');
+  return ctx;
+}
