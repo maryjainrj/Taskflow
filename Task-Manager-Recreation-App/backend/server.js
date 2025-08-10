@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 // Create Express Server
 const app = express();
 
-// Configure CORS to allow multiple origins
+
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:3000',
   'http://localhost:5173',
@@ -69,7 +69,7 @@ const schema = buildSchema(`
   }
 `);
 
-// GraphQL Resolvers
+
 const root = {
   tasks: async ({ status, searchTerm }) => {
     try {

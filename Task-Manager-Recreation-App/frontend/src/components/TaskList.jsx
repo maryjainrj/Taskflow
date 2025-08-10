@@ -86,7 +86,7 @@ const TaskList = ({
         </div>
       </div>
 
-      {/* Content Section */}
+     
       <div style={{ background: 'white' }}>
         {tasks.length === 0 ? (
           <div className="text-center py-5">
