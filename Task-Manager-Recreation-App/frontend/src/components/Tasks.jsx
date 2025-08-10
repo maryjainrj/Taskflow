@@ -168,13 +168,7 @@ const Tasks = () => {
                 Home
               </Nav.Link>
             </Nav.Item>
-            <Nav.Item>
-              <Nav.Link as={Link} to="/messages" className="sidebar-nav-link">
-                <i className="bi bi-chat-dots me-2"></i>
-                Messages
-                <Badge bg="danger" className="ms-auto">3</Badge>
-              </Nav.Link>
-            </Nav.Item>
+           
             <Nav.Item>
               <Nav.Link as={Link} to="/recreation" className="sidebar-nav-link">
                 <i className="bi bi-controller me-2"></i>
@@ -363,7 +357,7 @@ const Tasks = () => {
                     <Card.Body>
                       <div className="mb-3">
                         <div className="d-flex justify-content-between mb-2">
-                          <span>Overall Progress</span>
+                          <span>Overall Task Progress</span>
                           <span>{Math.round(progressPercentage)}%</span>
                         </div>
                         <ProgressBar now={progressPercentage} style={{ backgroundColor: '#e9ecef' }} className="custom-progress-bar">

@@ -137,13 +137,7 @@ const Dashboard = () => {
                 Home
               </Nav.Link>
             </Nav.Item>
-            <Nav.Item>
-              <Nav.Link as={Link} to="/messages" className="sidebar-nav-link">
-                <i className="bi bi-chat-dots me-2"></i>
-                Messages
-                <Badge bg="danger" className="ms-auto">3</Badge>
-              </Nav.Link>
-            </Nav.Item>
+           
             <Nav.Item>
               <Nav.Link as={Link} to="/recreation" className="sidebar-nav-link">
                 <i className="bi bi-controller me-2"></i>
@@ -222,23 +216,25 @@ const Dashboard = () => {
 
               <Row className="g-4">
                 <Col lg={3} md={6}>
-                  <Card className="dashboard-stat-card">
-                    <Card.Body>
-                      <div className="d-flex justify-content-between align-items-start">
-                        <div>
-                          <h3 className="stat-number">{inProgress + pending}</h3>
-                          <p className="stat-label text-muted">Active Tasks</p>
-                          <small className="text-success">
-                            <i className="bi bi-arrow-up me-1"></i>
-                            12% from last week
-                          </small>
+                  <Link to="/tasks" style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <Card className="dashboard-stat-card">
+                      <Card.Body>
+                        <div className="d-flex justify-content-between align-items-start">
+                          <div>
+                            <h3 className="stat-number">{inProgress + pending}</h3>
+                            <p className="stat-label text-muted">Active Tasks</p>
+                            <small className="text-success">
+                              <i className="bi bi-arrow-up me-1"></i>
+                              12% from last week
+                            </small>
+                          </div>
+                          <div className="stat-icon bg-primary">
+                            <i className="bi bi-check-circle"></i>
+                          </div>
                         </div>
-                        <div className="stat-icon bg-primary">
-                          <i className="bi bi-check-circle"></i>
-                        </div>
-                      </div>
-                    </Card.Body>
-                  </Card>
+                      </Card.Body>
+                    </Card>
+                  </Link>
                 </Col>
 
                 <Col lg={3} md={6}>
