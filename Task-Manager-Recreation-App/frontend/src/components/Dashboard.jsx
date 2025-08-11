@@ -1,42 +1,126 @@
-// src/components/Dashboard.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Nav, Badge, ProgressBar } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
+import { request, gql } from 'graphql-request';
+
+const endpoint = 'http://localhost:5000/graphql';
+
+const GET_TASKS = gql`
+  query Tasks($status: String, $searchTerm: String) {
+    tasks(status: $status, searchTerm: $searchTerm) {
+      id
+      title
+      description
+      status
+      dueDate
+      priority
+      createdAt
+      updatedAt
+    }
+  }
+`;
 
 const Dashboard = () => {
   const { currentUser, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('overview');
-
+  const [tasks, setTasks] = useState([]);
   const navigate = useNavigate();
   const location = useLocation();
-  const pathname = location.pathname;
 
-  // Nested route check
-  const hasChildRoute = pathname.startsWith('/dashboard/') && pathname !== '/dashboard';
-  const isRouteActive = (path) => pathname.startsWith(path);
-
-  // Prevents sidebar "Home" from staying active on child routes
-  const computedActiveKey = hasChildRoute ? undefined : activeTab;
-
-  // Sidebar handlers (no route changes for placeholder tabs)
-  const goHome = () => {
-    setActiveTab('overview');
-    navigate('/dashboard');
-  };
-
-  const goMessages = () => {
-    setActiveTab('messages');
-    navigate('/dashboard');
-  };
+  // Fetch tasks on mount
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const data = await request(endpoint, GET_TASKS, { status: 'All' });
+        setTasks(data.tasks || []);
+      } catch (error) {
+        console.error('Error fetching tasks:', error);
+        if (error.message !== 'No tasks found') {
+          alert('Failed to fetch tasks: ' + error.message);
+        }
+      }
+    };
+    fetchTasks();
+  }, []);
 
   const handleLogout = async () => {
     try {
       await logout();
+      navigate('/login');
     } catch (error) {
       console.error('Failed to log out', error);
     }
   };
+
+  // Map task status to progress percentage and badge variant
+  const getTaskProgress = (status) => {
+    switch (status) {
+      case 'Completed':
+        return 100;
+      case 'In Progress':
+        return 50;
+      case 'Pending':
+      default:
+        return 0;
+    }
+  };
+
+  const getBadgeVariant = (status) => {
+    switch (status) {
+      case 'Completed':
+        return 'success';
+      case 'In Progress':
+        return 'primary';
+      case 'Pending':
+      default:
+        return 'secondary';
+    }
+  };
+
+  // Compute task status counts and percentages for Task Status Breakdown
+  const completed = tasks.filter((t) => t.status === 'Completed').length;
+  const inProgress = tasks.filter((t) => t.status === 'In Progress').length;
+  const pending = tasks.filter((t) => t.status === 'Pending').length;
+  const total = tasks.length;
+  const completedPercentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const inProgressPercentage = total > 0 ? Math.round((inProgress / total) * 100) : 0;
+  const pendingPercentage = total > 0 ? Math.round((pending / total) * 100) : 0;
+
+  // Compute recent tasks
+  const recentTasks = [...tasks]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 3);
+
+  // Compute upcoming deadlines
+  const today = new Date();
+  const sevenDaysFromNow = new Date(today);
+  sevenDaysFromNow.setDate(today.getDate() + 7);
+
+  const upcomingTasks = [...tasks]
+    .filter((task) => {
+      const dueDate = new Date(task.dueDate);
+      return (
+        dueDate >= today &&
+        dueDate <= sevenDaysFromNow &&
+        (task.status === 'In Progress' || task.status === 'Pending')
+      );
+    })
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+    .slice(0, 4);
+
+  // Calculate badge text and variant for deadlines
+  const getDeadlineBadge = (dueDate) => {
+    const due = new Date(dueDate);
+    const diffDays = Math.floor((due - today) / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return { text: 'Today', variant: 'danger' };
+    if (diffDays === 1) return { text: 'Tomorrow', variant: 'warning' };
+    if (diffDays <= 3) return { text: `${diffDays} days`, variant: 'info' };
+    return { text: `${diffDays} days`, variant: 'secondary' };
+  };
+
+  // Determine active route for sidebar highlighting
+  const isRouteActive = (path) => location.pathname === path;
 
   return (
     <div className="dashboard-container">
@@ -52,50 +136,36 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <Nav className="sidebar-nav" activeKey={computedActiveKey}>
+          <Nav className="sidebar-nav">
             <Nav.Item>
               <Nav.Link
-                eventKey="overview"
-                onClick={goHome}
-                className={`sidebar-nav-link ${!hasChildRoute && activeTab === 'overview' ? 'active' : ''}`}
+                as={Link}
+                to="/dashboard"
+                className={`sidebar-nav-link ${isRouteActive('/dashboard') ? 'active' : ''}`}
               >
                 <i className="bi bi-house-door me-2"></i>
                 Home
               </Nav.Link>
             </Nav.Item>
-
             <Nav.Item>
               <Nav.Link
-                eventKey="messages"
-                onClick={goMessages}
-                className={`sidebar-nav-link ${!hasChildRoute && activeTab === 'messages' ? 'active' : ''}`}
-              >
-                <i className="bi bi-chat-dots me-2"></i>
-                Messages
-                <Badge bg="danger" className="ms-auto">3</Badge>
-              </Nav.Link>
-            </Nav.Item>
-
-            {/* Nested: Recreation */}
-            <Nav.Item>
-              <Nav.Link
-                onClick={() => navigate('/dashboard/recreation')}
+                as={Link}
+                to="/dashboard/recreation"
                 className={`sidebar-nav-link ${isRouteActive('/dashboard/recreation') ? 'active' : ''}`}
               >
                 <i className="bi bi-controller me-2"></i>
                 Recreation
               </Nav.Link>
             </Nav.Item>
-
-            {/* Nested: Tasks */}
             <Nav.Item>
               <Nav.Link
-                onClick={() => navigate('/dashboard/tasks')}
+                as={Link}
+                to="/dashboard/tasks"
                 className={`sidebar-nav-link ${isRouteActive('/dashboard/tasks') ? 'active' : ''}`}
               >
                 <i className="bi bi-check-circle me-2"></i>
                 Tasks
-                <Badge bg="primary" className="ms-auto">12</Badge>
+                <Badge bg="primary" className="ms-auto">{tasks.length}</Badge>
               </Nav.Link>
             </Nav.Item>
           </Nav>
@@ -130,7 +200,6 @@ const Dashboard = () => {
             </Nav>
           </div>
 
-          {/* Logout */}
           <div className="sidebar-section mt-auto">
             <div className="sidebar-logout">
               <Button
@@ -148,8 +217,8 @@ const Dashboard = () => {
         {/* Main Content */}
         <div className="dashboard-main">
           <div className="dashboard-content">
-            {/* Overview */}
-            {!hasChildRoute && activeTab === 'overview' && (
+            {/* Render dashboard content only for /dashboard */}
+            {location.pathname === '/dashboard' && (
               <Container fluid>
                 <div className="dashboard-header mb-4">
                   <div className="d-flex justify-content-between align-items-center">
@@ -161,53 +230,56 @@ const Dashboard = () => {
                         Here's what's happening with your projects today.
                       </p>
                     </div>
-                    <Button className="btn-primary">
+                    <Button as={Link} to="/dashboard/tasks" className="btn-primary">
                       <i className="bi bi-plus-lg me-2"></i>
-                      New Project
+                      New Task
                     </Button>
                   </div>
                 </div>
 
                 <Row className="g-4">
-                  {/* Stats */}
                   <Col lg={3} md={6}>
-                    <Card className="dashboard-stat-card">
-                      <Card.Body>
-                        <div className="d-flex justify-content-between align-items-start">
-                          <div>
-                            <h3 className="stat-number">24</h3>
-                            <p className="stat-label text-muted">Active Tasks</p>
-                            <small className="text-success">
-                              <i className="bi bi-arrow-up me-1"></i>
-                              12% from last week
-                            </small>
+                    <Link to="/dashboard/tasks" style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <Card className="dashboard-stat-card">
+                        <Card.Body>
+                          <div className="d-flex justify-content-between align-items-start">
+                            <div>
+                              <h3 className="stat-number">{inProgress + pending}</h3>
+                              <p className="stat-label text-muted">Active Tasks</p>
+                              <small className="text-success">
+                                <i className="bi bi-arrow-up me-1"></i>
+                                12% from last week
+                              </small>
+                            </div>
+                            <div className="stat-icon bg-primary">
+                              <i className="bi bi-check-circle"></i>
+                            </div>
                           </div>
-                          <div className="stat-icon bg-primary">
-                            <i className="bi bi-check-circle"></i>
-                          </div>
-                        </div>
-                      </Card.Body>
-                    </Card>
+                        </Card.Body>
+                      </Card>
+                    </Link>
                   </Col>
 
                   <Col lg={3} md={6}>
-                    <Card className="dashboard-stat-card">
-                      <Card.Body>
-                        <div className="d-flex justify-content-between align-items-start">
-                          <div>
-                            <h3 className="stat-number">5</h3>
-                            <p className="stat-label text-muted">Recreation</p>
-                            <small className="text-info">
-                              <i className="bi bi-arrow-right me-1"></i>
-                              Relax before your next task
-                            </small>
+                    <Link to="/dashboard/recreation" style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <Card className="dashboard-stat-card">
+                        <Card.Body>
+                          <div className="d-flex justify-content-between align-items-start">
+                            <div>
+                              <h3 className="stat-number">5</h3>
+                              <p className="stat-label text-muted">Recreation</p>
+                              <small className="text-info">
+                                <i className="bi bi-arrow-right me-1"></i>
+                                Relax before your next task
+                              </small>
+                            </div>
+                            <div className="stat-icon bg-info">
+                              <i className="bi bi-controller"></i>
+                            </div>
                           </div>
-                          <div className="stat-icon bg-info">
-                            <i className="bi bi-controller"></i>
-                          </div>
-                        </div>
-                      </Card.Body>
-                    </Card>
+                        </Card.Body>
+                      </Card>
+                    </Link>
                   </Col>
 
                   <Col lg={3} md={6}>
@@ -235,7 +307,7 @@ const Dashboard = () => {
                       <Card.Body>
                         <div className="d-flex justify-content-between align-items-start">
                           <div>
-                            <h3 className="stat-number">92%</h3>
+                            <h3 className="stat-number">{completedPercentage}%</h3>
                             <p className="stat-label text-muted">Completion Rate</p>
                             <small className="text-success">
                               <i className="bi bi-arrow-up me-1"></i>
@@ -252,129 +324,85 @@ const Dashboard = () => {
                 </Row>
 
                 <Row className="g-4 mt-2">
-                  {/* Recent Projects */}
                   <Col lg={8}>
                     <Card className="dashboard-card">
                       <Card.Header className="dashboard-card-header">
-                        <h5 className="mb-0">Recent Projects</h5>
-                        <Button variant="link" size="sm">View all</Button>
+                        <h5 className="mb-0">Recent Tasks</h5>
+                        <Button variant="link" size="sm" as={Link} to="/dashboard/tasks">
+                          View all
+                        </Button>
                       </Card.Header>
                       <Card.Body className="p-0">
                         <div className="project-list">
-                          <div className="project-item">
-                            <div className="d-flex align-items-center justify-content-between p-3">
-                              <div className="d-flex align-items-center">
-                                <div className="project-icon bg-primary me-3">
-                                  <i className="bi bi-laptop"></i>
-                                </div>
-                                <div>
-                                  <h6 className="mb-1">Website Redesign</h6>
-                                  <small className="text-muted">Updated 2 hours ago</small>
-                                </div>
-                              </div>
-                              <div className="d-flex align-items-center">
-                                <ProgressBar
-                                  now={75}
-                                  className="me-3"
-                                  style={{ width: '100px', height: '6px' }}
-                                />
-                                <Badge bg="success">In Progress</Badge>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="project-item">
-                            <div className="d-flex align-items-center justify-content-between p-3">
-                              <div className="d-flex align-items-center">
-                                <div className="project-icon bg-info me-3">
-                                  <i className="bi bi-phone"></i>
-                                </div>
-                                <div>
-                                  <h6 className="mb-1">Mobile App Development</h6>
-                                  <small className="text-muted">Updated 5 hours ago</small>
+                          {recentTasks.length > 0 ? (
+                            recentTasks.map((task) => (
+                              <div className="project-item" key={task.id}>
+                                <div className="d-flex align-items-center justify-content-between p-3">
+                                  <div className="d-flex align-items-center">
+                                    <div className={`project-icon bg-${getBadgeVariant(task.status)} me-3`}>
+                                      <i className="bi bi-check-circle"></i>
+                                    </div>
+                                    <div>
+                                      <h6 className="mb-1">{task.title}</h6>
+                                      <small className="text-muted">
+                                        Added {new Date(task.createdAt).toLocaleTimeString()}
+                                      </small>
+                                    </div>
+                                  </div>
+                                  <div className="d-flex align-items-center">
+                                    <ProgressBar
+                                      now={getTaskProgress(task.status)}
+                                      className="me-3"
+                                      style={{ width: '100px', height: '6px', backgroundColor: '#e9ecef' }}
+                                    >
+                                      <ProgressBar
+                                        now={getTaskProgress(task.status)}
+                                        style={{ backgroundColor: '#4A154B' }}
+                                      />
+                                    </ProgressBar>
+                                    <Badge bg={getBadgeVariant(task.status)}>{task.status}</Badge>
+                                  </div>
                                 </div>
                               </div>
-                              <div className="d-flex align-items-center">
-                                <ProgressBar
-                                  now={45}
-                                  className="me-3"
-                                  style={{ width: '100px', height: '6px' }}
-                                />
-                                <Badge bg="warning">Planning</Badge>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="project-item">
-                            <div className="d-flex align-items-center justify-content-between p-3">
-                              <div className="d-flex align-items-center">
-                                <div className="project-icon bg-success me-3">
-                                  <i className="bi bi-graph-up"></i>
-                                </div>
-                                <div>
-                                  <h6 className="mb-1">Marketing Campaign</h6>
-                                  <small className="text-muted">Updated 1 day ago</small>
-                                </div>
-                              </div>
-                              <div className="d-flex align-items-center">
-                                <ProgressBar
-                                  now={100}
-                                  variant="success"
-                                  className="me-3"
-                                  style={{ width: '100px', height: '6px' }}
-                                />
-                                <Badge bg="success">Completed</Badge>
-                              </div>
-                            </div>
-                          </div>
+                            ))
+                          ) : (
+                            <div className="p-3 text-muted">No tasks available</div>
+                          )}
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
 
-                  {/* Team Activity */}
                   <Col lg={4}>
                     <Card className="dashboard-card">
                       <Card.Header className="dashboard-card-header">
-                        <h5 className="mb-0">Team Activity</h5>
+                        <h5 className="mb-0">Task Status Breakdown</h5>
                       </Card.Header>
                       <Card.Body>
-                        <div className="activity-list">
-                          <div className="activity-item">
-                            <div className="activity-avatar bg-primary">JD</div>
-                            <div className="activity-content">
-                              <p className="mb-1"><strong>John Doe</strong> completed a task</p>
-                              <small className="text-muted">2 minutes ago</small>
-                            </div>
+                        <div>
+                          <div className="d-flex justify-content-between mb-2">
+                            <span>Completed ({completed})</span>
+                            <span>{completedPercentage}%</span>
                           </div>
-                          <div className="activity-item">
-                            <div className="activity-avatar bg-success">SM</div>
-                            <div className="activity-content">
-                              <p className="mb-1"><strong>Sarah Miller</strong> added a comment</p>
-                              <small className="text-muted">15 minutes ago</small>
-                            </div>
+                          <ProgressBar variant="success" now={completedPercentage} className="mb-3" />
+
+                          <div className="d-flex justify-content-between mb-2">
+                            <span>In Progress ({inProgress})</span>
+                            <span>{inProgressPercentage}%</span>
                           </div>
-                          <div className="activity-item">
-                            <div className="activity-avatar bg-info">RJ</div>
-                            <div className="activity-content">
-                              <p className="mb-1"><strong>Robert Johnson</strong> updated project timeline</p>
-                              <small className="text-muted">1 hour ago</small>
-                            </div>
+                          <ProgressBar variant="primary" now={inProgressPercentage} className="mb-3" />
+
+                          <div className="d-flex justify-content-between mb-2">
+                            <span>Pending ({pending})</span>
+                            <span>{pendingPercentage}%</span>
                           </div>
-                          <div className="activity-item">
-                            <div className="activity-avatar bg-warning">EM</div>
-                            <div className="activity-content">
-                              <p className="mb-1"><strong>Emily Chen</strong> created new task</p>
-                              <small className="text-muted">3 hours ago</small>
-                            </div>
-                          </div>
+                          <ProgressBar variant="secondary" now={pendingPercentage} />
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                 </Row>
 
-                {/* Extras */}
                 <Row className="g-4 mt-2">
                   <Col lg={6}>
                     <Card className="dashboard-card">
@@ -383,7 +411,7 @@ const Dashboard = () => {
                       </Card.Header>
                       <Card.Body>
                         <div className="d-grid gap-2">
-                          <Button variant="outline-primary" className="text-start">
+                          <Button variant="outline-primary" className="text-start" as={Link} to="/dashboard/tasks">
                             <i className="bi bi-plus-circle me-2"></i>
                             Create New Task
                           </Button>
@@ -411,34 +439,25 @@ const Dashboard = () => {
                       </Card.Header>
                       <Card.Body>
                         <div className="deadline-list">
-                          <div className="deadline-item d-flex justify-content-between align-items-center py-2">
-                            <div>
-                              <h6 className="mb-1">UI Design Review</h6>
-                              <small className="text-muted">Website Redesign</small>
-                            </div>
-                            <Badge bg="danger">Today</Badge>
-                          </div>
-                          <div className="deadline-item d-flex justify-content-between align-items-center py-2">
-                            <div>
-                              <h6 className="mb-1">Client Presentation</h6>
-                              <small className="text-muted">Marketing Campaign</small>
-                            </div>
-                            <Badge bg="warning">Tomorrow</Badge>
-                          </div>
-                          <div className="deadline-item d-flex justify-content-between align-items-center py-2">
-                            <div>
-                              <h6 className="mb-1">Sprint Planning</h6>
-                              <small className="text-muted">Mobile App Development</small>
-                            </div>
-                            <Badge bg="info">3 days</Badge>
-                          </div>
-                          <div className="deadline-item d-flex justify-content-between align-items-center py-2">
-                            <div>
-                              <h6 className="mb-1">Code Review</h6>
-                              <small className="text-muted">Backend API</small>
-                            </div>
-                            <Badge bg="secondary">1 week</Badge>
-                          </div>
+                          {upcomingTasks.length > 0 ? (
+                            upcomingTasks.map((task) => {
+                              const { text, variant } = getDeadlineBadge(task.dueDate);
+                              return (
+                                <div
+                                  className="deadline-item d-flex justify-content-between align-items-center py-2"
+                                  key={task.id}
+                                >
+                                  <div>
+                                    <h6 className="mb-1">{task.title}</h6>
+                                    <small className="text-muted">{task.status}</small>
+                                  </div>
+                                  <Badge bg={variant}>{text}</Badge>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <div className="p-3 text-muted">No upcoming deadlines</div>
+                          )}
                         </div>
                       </Card.Body>
                     </Card>
@@ -447,27 +466,8 @@ const Dashboard = () => {
               </Container>
             )}
 
-            {/* Placeholder tab content */}
-            {!hasChildRoute && activeTab !== 'overview' && (
-              <Container fluid>
-                <div className="dashboard-header mb-4">
-                  <h1 className="dashboard-title">
-                    {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-                  </h1>
-                  <p className="dashboard-subtitle text-muted">This section is under development.</p>
-                </div>
-                <Card className="dashboard-card">
-                  <Card.Body className="text-center py-5">
-                    <i className="bi bi-wrench fs-1 text-muted mb-3"></i>
-                    <h5 className="text-muted">Coming Soon</h5>
-                    <p className="text-muted">We're working hard to bring you this feature.</p>
-                  </Card.Body>
-                </Card>
-              </Container>
-            )}
-
-            {/* Nested pages */}
-            {hasChildRoute && <Outlet />}
+            {/* Render nested routes (e.g., Tasks.jsx) */}
+            {location.pathname !== '/dashboard' && <Outlet />}
           </div>
         </div>
       </div>
