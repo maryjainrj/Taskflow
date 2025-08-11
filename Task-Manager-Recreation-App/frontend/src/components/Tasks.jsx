@@ -63,20 +63,20 @@ const Tasks = () => {
   const [tasks, setTasks] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [newTask, setNewTask] = useState({ 
-    title: '', 
-    description: '', 
-    status: 'Pending', 
-    dueDate: '', 
-    priority: 'Medium' 
+  const [newTask, setNewTask] = useState({
+    title: '',
+    description: '',
+    status: 'Pending',
+    dueDate: '',
+    priority: 'Medium',
   });
-  const [editTask, setEditTask] = useState({ 
-    id: null, 
-    title: '', 
-    description: '', 
-    status: 'Pending', 
-    dueDate: '', 
-    priority: 'Medium' 
+  const [editTask, setEditTask] = useState({
+    id: null,
+    title: '',
+    description: '',
+    status: 'Pending',
+    dueDate: '',
+    priority: 'Medium',
   });
   const [viewMode, setViewMode] = useState('table');
   const [filterStatus, setFilterStatus] = useState('All');
@@ -91,10 +91,10 @@ const Tasks = () => {
         const variables = { status: filterStatus, searchTerm: searchTerm || undefined };
         if (filterStatus === 'All') delete variables.status;
         const data = await request(endpoint, GET_TASKS, variables);
-        setTasks(data.tasks || []); 
+        setTasks(data.tasks || []);
       } catch (error) {
         console.error('Error fetching tasks:', error);
-        if (error.message !== 'No tasks found') { 
+        if (error.message !== 'No tasks found') {
           alert('Failed to fetch tasks: ' + error.message);
         }
       }
@@ -105,13 +105,13 @@ const Tasks = () => {
   // Validation function
   const validateForm = (taskData) => {
     const errors = {};
-    
+
     if (!taskData.title || taskData.title.trim() === '') {
       errors.title = 'Title is required';
     } else if (taskData.title.length < 3) {
       errors.title = 'Title must be at least 3 characters';
     }
-    
+
     if (!taskData.dueDate) {
       errors.dueDate = 'Due date is required';
     } else {
@@ -120,7 +120,7 @@ const Tasks = () => {
         errors.dueDate = 'Due date cannot be in the past';
       }
     }
-    
+
     return errors;
   };
 
@@ -136,26 +136,25 @@ const Tasks = () => {
 
   const handleNewTaskChange = (e) => {
     const { name, value } = e.target;
-    setNewTask(prevTask => ({
+    setNewTask((prevTask) => ({
       ...prevTask,
-      [name]: value
+      [name]: value,
     }));
-    
-    // Clear error for this field when user starts typing
+
     if (formErrors[name]) {
-      setFormErrors(prevErrors => ({
+      setFormErrors((prevErrors) => ({
         ...prevErrors,
-        [name]: ''
+        [name]: '',
       }));
     }
   };
 
   const handleSaveTask = async (e) => {
     e.preventDefault();
-    
+
     const errors = validateForm(newTask);
     setFormErrors(errors);
-    
+
     if (Object.keys(errors).length > 0) {
       return;
     }
@@ -182,7 +181,7 @@ const Tasks = () => {
       description: task.description || '',
       status: task.status,
       dueDate: task.dueDate,
-      priority: task.priority
+      priority: task.priority,
     });
     setFormErrors({});
     setShowEditModal(true);
@@ -190,26 +189,25 @@ const Tasks = () => {
 
   const handleEditTaskChange = (e) => {
     const { name, value } = e.target;
-    setEditTask(prevTask => ({
+    setEditTask((prevTask) => ({
       ...prevTask,
-      [name]: value
+      [name]: value,
     }));
-    
-    // Clear error for this field when user starts typing
+
     if (formErrors[name]) {
-      setFormErrors(prevErrors => ({
+      setFormErrors((prevErrors) => ({
         ...prevErrors,
-        [name]: ''
+        [name]: '',
       }));
     }
   };
 
   const handleUpdateTask = async (e) => {
     e.preventDefault();
-    
+
     const errors = validateForm(editTask);
     setFormErrors(errors);
-    
+
     if (Object.keys(errors).length > 0) {
       return;
     }
@@ -217,7 +215,7 @@ const Tasks = () => {
     setIsSubmitting(true);
     try {
       const data = await request(endpoint, UPDATE_TASK, editTask);
-      setTasks(tasks.map(task => (task.id === data.updateTask.id ? data.updateTask : task)));
+      setTasks(tasks.map((task) => (task.id === data.updateTask.id ? data.updateTask : task)));
       setShowEditModal(false);
       setEditTask({ id: null, title: '', description: '', status: 'Pending', dueDate: '', priority: 'Medium' });
       setFormErrors({});
@@ -232,20 +230,20 @@ const Tasks = () => {
   const handleDeleteTask = async (id) => {
     try {
       await request(endpoint, DELETE_TASK, { id });
-      setTasks(tasks.filter(task => task.id !== id));
+      setTasks(tasks.filter((task) => task.id !== id));
     } catch (error) {
       console.error('Error deleting task:', error);
       alert('Failed to delete task: ' + error.message);
     }
   };
 
-  const completedTasks = tasks.filter(task => task.status === 'Completed').length;
+  const completedTasks = tasks.filter((task) => task.status === 'Completed').length;
   const progressPercentage = (completedTasks / tasks.length) * 100 || 0;
 
   return (
     <div className="dashboard-container">
-      {/* Sidebar */}
       <div className="dashboard-layout">
+        {/* Sidebar */}
         <div className="dashboard-sidebar">
           <div className="sidebar-section">
             <div className="sidebar-header">
@@ -263,15 +261,14 @@ const Tasks = () => {
                 Home
               </Nav.Link>
             </Nav.Item>
-           
             <Nav.Item>
-              <Nav.Link as={Link} to="/recreation" className="sidebar-nav-link">
+              <Nav.Link as={Link} to="/dashboard/recreation" className="sidebar-nav-link">
                 <i className="bi bi-controller me-2"></i>
                 Recreation
               </Nav.Link>
             </Nav.Item>
             <Nav.Item>
-              <Nav.Link as={Link} to="/tasks" className="sidebar-nav-link">
+              <Nav.Link as={Link} to="/dashboard/tasks" className="sidebar-nav-link">
                 <i className="bi bi-check-circle me-2"></i>
                 Tasks
                 <Badge bg="primary" className="ms-auto">{tasks.length}</Badge>
@@ -324,14 +321,16 @@ const Tasks = () => {
         </div>
 
         {/* Main Content */}
-        <div className="dashboard-main">
-          <div className="dashboard-content">
+        <div className="tasks-main">
+          <div className="tasks-content">
             <Container fluid>
               <div className="dashboard-header mb-4">
                 <div className="d-flex justify-content-between align-items-center">
                   <div>
                     <h1 className="dashboard-title">Task Management</h1>
-                    <p className="dashboard-subtitle text-muted">Organize and track your projects efficiently</p>
+                    <p className="dashboard-subtitle text-muted">
+                      Organize and track your projects efficiently
+                    </p>
                   </div>
                   <Button
                     style={{ backgroundColor: '#ebb2ecff', color: '#4A154B', border: '1px solid #7C4D7D' }}
@@ -370,7 +369,7 @@ const Tasks = () => {
                     <Card.Body>
                       <div className="d-flex justify-content-between align-items-start">
                         <div>
-                          <h3 className="stat-number">{tasks.filter(t => t.status === 'In Progress').length}</h3>
+                          <h3 className="stat-number">{tasks.filter((t) => t.status === 'In Progress').length}</h3>
                           <p className="stat-label text-muted">In Progress</p>
                           <small style={{ color: '#4A154B' }}>
                             <i className="bi bi-arrow-right me-1" style={{ color: '#4A154B' }}></i>
@@ -455,7 +454,11 @@ const Tasks = () => {
                           <span>Overall Task Progress</span>
                           <span>{Math.round(progressPercentage)}%</span>
                         </div>
-                        <ProgressBar now={progressPercentage} style={{ backgroundColor: '#e9ecef' }} className="custom-progress-bar">
+                        <ProgressBar
+                          now={progressPercentage}
+                          style={{ backgroundColor: '#e9ecef' }}
+                          className="custom-progress-bar"
+                        >
                           <ProgressBar now={progressPercentage} style={{ backgroundColor: '#4A154B' }} />
                         </ProgressBar>
                       </div>
@@ -472,14 +475,14 @@ const Tasks = () => {
                             <div className="bg-primary rounded me-2" style={{ width: '12px', height: '12px' }}></div>
                             <span>In Progress</span>
                           </div>
-                          <Badge bg="primary">{tasks.filter(t => t.status === 'In Progress').length}</Badge>
+                          <Badge bg="primary">{tasks.filter((t) => t.status === 'In Progress').length}</Badge>
                         </div>
                         <div className="d-flex justify-content-between align-items-center py-2">
                           <div className="d-flex align-items-center">
                             <div className="bg-secondary rounded me-2" style={{ width: '12px', height: '12px' }}></div>
                             <span>Pending</span>
                           </div>
-                          <Badge bg="secondary">{tasks.filter(t => t.status === 'Pending').length}</Badge>
+                          <Badge bg="secondary">{tasks.filter((t) => t.status === 'Pending').length}</Badge>
                         </div>
                       </div>
                     </Card.Body>
@@ -511,9 +514,7 @@ const Tasks = () => {
                     isInvalid={!!formErrors.title}
                     required
                   />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.title}
-                  </Form.Control.Feedback>
+                  <Form.Control.Feedback type="invalid">{formErrors.title}</Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={12}>
@@ -532,11 +533,7 @@ const Tasks = () => {
               <Col md={4}>
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
-                  <Form.Select
-                    name="status"
-                    value={newTask.status}
-                    onChange={handleNewTaskChange}
-                  >
+                  <Form.Select name="status" value={newTask.status} onChange={handleNewTaskChange}>
                     <option value="Pending">Pending</option>
                     <option value="In Progress">In Progress</option>
                     <option value="Completed">Completed</option>
@@ -546,11 +543,7 @@ const Tasks = () => {
               <Col md={4}>
                 <Form.Group>
                   <Form.Label>Priority</Form.Label>
-                  <Form.Select
-                    name="priority"
-                    value={newTask.priority}
-                    onChange={handleNewTaskChange}
-                  >
+                  <Form.Select name="priority" value={newTask.priority} onChange={handleNewTaskChange}>
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
                     <option value="High">High</option>
@@ -568,9 +561,7 @@ const Tasks = () => {
                     isInvalid={!!formErrors.dueDate}
                     required
                   />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.dueDate}
-                  </Form.Control.Feedback>
+                  <Form.Control.Feedback type="invalid">{formErrors.dueDate}</Form.Control.Feedback>
                 </Form.Group>
               </Col>
             </Row>
@@ -612,9 +603,7 @@ const Tasks = () => {
                     isInvalid={!!formErrors.title}
                     required
                   />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.title}
-                  </Form.Control.Feedback>
+                  <Form.Control.Feedback type="invalid">{formErrors.title}</Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={12}>
@@ -633,11 +622,7 @@ const Tasks = () => {
               <Col md={4}>
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
-                  <Form.Select
-                    name="status"
-                    value={editTask.status}
-                    onChange={handleEditTaskChange}
-                  >
+                  <Form.Select name="status" value={editTask.status} onChange={handleEditTaskChange}>
                     <option value="Pending">Pending</option>
                     <option value="In Progress">In Progress</option>
                     <option value="Completed">Completed</option>
@@ -647,11 +632,7 @@ const Tasks = () => {
               <Col md={4}>
                 <Form.Group>
                   <Form.Label>Priority</Form.Label>
-                  <Form.Select
-                    name="priority"
-                    value={editTask.priority}
-                    onChange={handleEditTaskChange}
-                  >
+                  <Form.Select name="priority" value={editTask.priority} onChange={handleEditTaskChange}>
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
                     <option value="High">High</option>
@@ -669,9 +650,7 @@ const Tasks = () => {
                     isInvalid={!!formErrors.dueDate}
                     required
                   />
-                  <Form.Control.Feedback type="invalid">
-                    {formErrors.dueDate}
-                  </Form.Control.Feedback>
+                  <Form.Control.Feedback type="invalid">{formErrors.dueDate}</Form.Control.Feedback>
                 </Form.Group>
               </Col>
             </Row>
