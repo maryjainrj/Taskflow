@@ -63,11 +63,26 @@ const Tasks = () => {
   const [tasks, setTasks] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [newTask, setNewTask] = useState({ title: '', description: '', status: 'Pending', dueDate: '', priority: 'Medium' });
-  const [editTask, setEditTask] = useState({ id: null, title: '', description: '', status: 'Pending', dueDate: '', priority: 'Medium' });
+  const [newTask, setNewTask] = useState({ 
+    title: '', 
+    description: '', 
+    status: 'Pending', 
+    dueDate: '', 
+    priority: 'Medium' 
+  });
+  const [editTask, setEditTask] = useState({ 
+    id: null, 
+    title: '', 
+    description: '', 
+    status: 'Pending', 
+    dueDate: '', 
+    priority: 'Medium' 
+  });
   const [viewMode, setViewMode] = useState('table');
   const [filterStatus, setFilterStatus] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
+  const [formErrors, setFormErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch tasks on mount and when filters change
   useEffect(() => {
@@ -78,7 +93,6 @@ const Tasks = () => {
         const data = await request(endpoint, GET_TASKS, variables);
         setTasks(data.tasks || []); 
       } catch (error) {
-       
         console.error('Error fetching tasks:', error);
         if (error.message !== 'No tasks found') { 
           alert('Failed to fetch tasks: ' + error.message);
@@ -88,49 +102,130 @@ const Tasks = () => {
     fetchTasks();
   }, [filterStatus, searchTerm]);
 
+  // Validation function
+  const validateForm = (taskData) => {
+    const errors = {};
+    
+    if (!taskData.title || taskData.title.trim() === '') {
+      errors.title = 'Title is required';
+    } else if (taskData.title.length < 3) {
+      errors.title = 'Title must be at least 3 characters';
+    }
+    
+    if (!taskData.dueDate) {
+      errors.dueDate = 'Due date is required';
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      if (taskData.dueDate < today) {
+        errors.dueDate = 'Due date cannot be in the past';
+      }
+    }
+    
+    return errors;
+  };
+
   const handleLogout = async () => {
     console.log('Logout clicked');
   };
 
   const handleAddTask = () => {
     setNewTask({ title: '', description: '', status: 'Pending', dueDate: '', priority: 'Medium' });
+    setFormErrors({});
     setShowAddModal(true);
   };
 
-  const handleSaveTask = async () => {
-    if (!newTask.title || !newTask.dueDate) {
-      alert('Title and due date are required');
+  const handleNewTaskChange = (e) => {
+    const { name, value } = e.target;
+    setNewTask(prevTask => ({
+      ...prevTask,
+      [name]: value
+    }));
+    
+    // Clear error for this field when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prevErrors => ({
+        ...prevErrors,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleSaveTask = async (e) => {
+    e.preventDefault();
+    
+    const errors = validateForm(newTask);
+    setFormErrors(errors);
+    
+    if (Object.keys(errors).length > 0) {
       return;
     }
+
+    setIsSubmitting(true);
     try {
       const data = await request(endpoint, ADD_TASK, newTask);
       setTasks([...tasks, data.addTask]);
       setShowAddModal(false);
       setNewTask({ title: '', description: '', status: 'Pending', dueDate: '', priority: 'Medium' });
+      setFormErrors({});
     } catch (error) {
       console.error('Error adding task:', error);
       alert('Failed to add task: ' + error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleEditTask = (task) => {
-    setEditTask(task);
+    setEditTask({
+      id: task.id,
+      title: task.title,
+      description: task.description || '',
+      status: task.status,
+      dueDate: task.dueDate,
+      priority: task.priority
+    });
+    setFormErrors({});
     setShowEditModal(true);
   };
 
-  const handleUpdateTask = async () => {
-    if (!editTask.title || !editTask.dueDate) {
-      alert('Title and due date are required');
+  const handleEditTaskChange = (e) => {
+    const { name, value } = e.target;
+    setEditTask(prevTask => ({
+      ...prevTask,
+      [name]: value
+    }));
+    
+    // Clear error for this field when user starts typing
+    if (formErrors[name]) {
+      setFormErrors(prevErrors => ({
+        ...prevErrors,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleUpdateTask = async (e) => {
+    e.preventDefault();
+    
+    const errors = validateForm(editTask);
+    setFormErrors(errors);
+    
+    if (Object.keys(errors).length > 0) {
       return;
     }
+
+    setIsSubmitting(true);
     try {
       const data = await request(endpoint, UPDATE_TASK, editTask);
       setTasks(tasks.map(task => (task.id === data.updateTask.id ? data.updateTask : task)));
       setShowEditModal(false);
       setEditTask({ id: null, title: '', description: '', status: 'Pending', dueDate: '', priority: 'Medium' });
+      setFormErrors({});
     } catch (error) {
       console.error('Error updating task:', error);
       alert('Failed to update task: ' + error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -401,19 +496,24 @@ const Tasks = () => {
         <Modal.Header closeButton>
           <Modal.Title>Create New Task</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          <Form>
+        <Form onSubmit={handleSaveTask}>
+          <Modal.Body>
             <Row className="g-3">
               <Col md={12}>
                 <Form.Group>
                   <Form.Label>Task Title *</Form.Label>
                   <Form.Control
                     type="text"
+                    name="title"
                     value={newTask.title}
-                    onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                    onChange={handleNewTaskChange}
                     placeholder="Enter task title"
+                    isInvalid={!!formErrors.title}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {formErrors.title}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={12}>
@@ -422,8 +522,9 @@ const Tasks = () => {
                   <Form.Control
                     as="textarea"
                     rows={3}
+                    name="description"
                     value={newTask.description}
-                    onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                    onChange={handleNewTaskChange}
                     placeholder="Enter task description"
                   />
                 </Form.Group>
@@ -432,8 +533,9 @@ const Tasks = () => {
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
                   <Form.Select
+                    name="status"
                     value={newTask.status}
-                    onChange={(e) => setNewTask({ ...newTask, status: e.target.value })}
+                    onChange={handleNewTaskChange}
                   >
                     <option value="Pending">Pending</option>
                     <option value="In Progress">In Progress</option>
@@ -445,8 +547,9 @@ const Tasks = () => {
                 <Form.Group>
                   <Form.Label>Priority</Form.Label>
                   <Form.Select
+                    name="priority"
                     value={newTask.priority}
-                    onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
+                    onChange={handleNewTaskChange}
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -459,29 +562,34 @@ const Tasks = () => {
                   <Form.Label>Due Date *</Form.Label>
                   <Form.Control
                     type="date"
+                    name="dueDate"
                     value={newTask.dueDate}
-                    onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
+                    onChange={handleNewTaskChange}
+                    isInvalid={!!formErrors.dueDate}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {formErrors.dueDate}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
             </Row>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowAddModal(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleSaveTask}
-            style={{ backgroundColor: '#ebb2ecff', color: '#4A154B', border: '1px solid #7C4D7D' }}
-            disabled={!newTask.title || !newTask.dueDate}
-          >
-            <i className="bi bi-plus-lg me-2"></i>
-            Create Task
-          </Button>
-        </Modal.Footer>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowAddModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              style={{ backgroundColor: '#ebb2ecff', color: '#4A154B', border: '1px solid #7C4D7D' }}
+              disabled={isSubmitting}
+            >
+              <i className="bi bi-plus-lg me-2"></i>
+              {isSubmitting ? 'Creating...' : 'Create Task'}
+            </Button>
+          </Modal.Footer>
+        </Form>
       </Modal>
 
       {/* Edit Task Modal */}
@@ -489,19 +597,24 @@ const Tasks = () => {
         <Modal.Header closeButton>
           <Modal.Title>Edit Task</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          <Form>
+        <Form onSubmit={handleUpdateTask}>
+          <Modal.Body>
             <Row className="g-3">
               <Col md={12}>
                 <Form.Group>
                   <Form.Label>Task Title *</Form.Label>
                   <Form.Control
                     type="text"
+                    name="title"
                     value={editTask.title}
-                    onChange={(e) => setEditTask({ ...editTask, title: e.target.value })}
+                    onChange={handleEditTaskChange}
                     placeholder="Enter task title"
+                    isInvalid={!!formErrors.title}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {formErrors.title}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={12}>
@@ -510,8 +623,9 @@ const Tasks = () => {
                   <Form.Control
                     as="textarea"
                     rows={3}
+                    name="description"
                     value={editTask.description}
-                    onChange={(e) => setEditTask({ ...editTask, description: e.target.value })}
+                    onChange={handleEditTaskChange}
                     placeholder="Enter task description"
                   />
                 </Form.Group>
@@ -520,8 +634,9 @@ const Tasks = () => {
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
                   <Form.Select
+                    name="status"
                     value={editTask.status}
-                    onChange={(e) => setEditTask({ ...editTask, status: e.target.value })}
+                    onChange={handleEditTaskChange}
                   >
                     <option value="Pending">Pending</option>
                     <option value="In Progress">In Progress</option>
@@ -533,8 +648,9 @@ const Tasks = () => {
                 <Form.Group>
                   <Form.Label>Priority</Form.Label>
                   <Form.Select
+                    name="priority"
                     value={editTask.priority}
-                    onChange={(e) => setEditTask({ ...editTask, priority: e.target.value })}
+                    onChange={handleEditTaskChange}
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -547,29 +663,34 @@ const Tasks = () => {
                   <Form.Label>Due Date *</Form.Label>
                   <Form.Control
                     type="date"
+                    name="dueDate"
                     value={editTask.dueDate}
-                    onChange={(e) => setEditTask({ ...editTask, dueDate: e.target.value })}
+                    onChange={handleEditTaskChange}
+                    isInvalid={!!formErrors.dueDate}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {formErrors.dueDate}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
             </Row>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowEditModal(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleUpdateTask}
-            style={{ backgroundColor: '#ebb2ecff', color: '#4A154B', border: '1px solid #7C4D7D' }}
-            disabled={!editTask.title || !editTask.dueDate}
-          >
-            <i className="bi bi-check2 me-2"></i>
-            Update Task
-          </Button>
-        </Modal.Footer>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowEditModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              style={{ backgroundColor: '#ebb2ecff', color: '#4A154B', border: '1px solid #7C4D7D' }}
+              disabled={isSubmitting}
+            >
+              <i className="bi bi-check2 me-2"></i>
+              {isSubmitting ? 'Updating...' : 'Update Task'}
+            </Button>
+          </Modal.Footer>
+        </Form>
       </Modal>
     </div>
   );
