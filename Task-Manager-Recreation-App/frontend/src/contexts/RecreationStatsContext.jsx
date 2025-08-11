@@ -9,20 +9,17 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import {
-  getFirestore,
   doc,
   getDoc,
   setDoc,
   updateDoc,
+  onSnapshot,
   increment as fbIncrement,
   serverTimestamp,
 } from 'firebase/firestore';
-import { app } from '../firebaseConfig';
-
-const db = getFirestore(app);
-const auth = getAuth(app);
+import { db, auth } from '../firebaseConfig';
 
 const RecreationStatsContext = createContext(null);
 
@@ -62,7 +59,7 @@ export function RecreationStatsProvider({ children }) {
     [userGameDocRef]
   );
 
-  // read wins (with simple cache)
+  // read wins (with cache)
   const getWins = useCallback(
     async (gameKey) => {
       if (!uid) return 0;
@@ -97,9 +94,27 @@ export function RecreationStatsProvider({ children }) {
     [uid, userGameDocRef, ensureDoc]
   );
 
+  // realtime wins listener
+  const listenWins = useCallback(
+    (gameKey, cb) => {
+      const ref = userGameDocRef(gameKey);
+      if (!ref) return () => {};
+      return onSnapshot(
+        ref,
+        (snap) => {
+          const wins = Number(snap.data()?.wins ?? 0);
+          setWinsCache((prev) => ({ ...prev, [gameKey]: wins }));
+          if (cb) cb(wins);
+        },
+        (err) => console.error('listenWins error:', err)
+      );
+    },
+    [userGameDocRef]
+  );
+
   const value = useMemo(
-    () => ({ ready, uid, getWins, incrementWins }),
-    [ready, uid, getWins, incrementWins]
+    () => ({ ready, uid, getWins, incrementWins, listenWins }),
+    [ready, uid, getWins, incrementWins, listenWins]
   );
 
   return (

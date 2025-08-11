@@ -25,11 +25,6 @@ const Dashboard = () => {
     navigate('/dashboard');
   };
 
-  const goMessages = () => {
-    setActiveTab('messages');
-    navigate('/dashboard');
-  };
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -64,17 +59,7 @@ const Dashboard = () => {
               </Nav.Link>
             </Nav.Item>
 
-            <Nav.Item>
-              <Nav.Link
-                eventKey="messages"
-                onClick={goMessages}
-                className={`sidebar-nav-link ${!hasChildRoute && activeTab === 'messages' ? 'active' : ''}`}
-              >
-                <i className="bi bi-chat-dots me-2"></i>
-                Messages
-                <Badge bg="danger" className="ms-auto">3</Badge>
-              </Nav.Link>
-            </Nav.Item>
+  
 
             {/* Nested: Recreation */}
             <Nav.Item>
@@ -191,24 +176,28 @@ const Dashboard = () => {
                   </Col>
 
                   <Col lg={3} md={6}>
-                    <Card className="dashboard-stat-card">
-                      <Card.Body>
-                        <div className="d-flex justify-content-between align-items-start">
-                          <div>
-                            <h3 className="stat-number">5</h3>
-                            <p className="stat-label text-muted">Recreation</p>
-                            <small className="text-info">
-                              <i className="bi bi-arrow-right me-1"></i>
-                              Relax before your next task
-                            </small>
-                          </div>
-                          <div className="stat-icon bg-info">
-                            <i className="bi bi-controller"></i>
-                          </div>
-                        </div>
-                      </Card.Body>
-                    </Card>
-                  </Col>
+  <Card
+    className="dashboard-stat-card clickable-card"
+    onClick={() => navigate('/dashboard/recreation')}
+    style={{ cursor: 'pointer' }}
+  >
+    <Card.Body>
+      <div className="d-flex justify-content-between align-items-start">
+        <div>
+          <h3 className="stat-number">5</h3>
+          <p className="stat-label text-muted">Recreation</p>
+          <small className="text-info">
+            <i className="bi bi-arrow-right me-1"></i>
+            Relax before your next task
+          </small>
+        </div>
+        <div className="stat-icon bg-info">
+          <i className="bi bi-controller"></i>
+        </div>
+      </div>
+    </Card.Body>
+  </Card>
+</Col>
 
                   <Col lg={3} md={6}>
                     <Card className="dashboard-stat-card">

@@ -6,30 +6,27 @@ import { useRecreationStats } from '../contexts/RecreationStatsContext';
 const TicTacToe = lazy(() => import('./recreation/TicTacToe'));
 
 export default function Recreation() {
-  const [active, setActive] = useState(null); // current game modal
+  const [active, setActive] = useState(null);
   const show = Boolean(active);
 
-  // Win stats
-  const { getWins, ready, uid } = useRecreationStats();
+  // wins
+  const { getWins, listenWins, ready, uid } = useRecreationStats();
   const [tttWins, setTttWins] = useState(0);
   const [rpsWins, setRpsWins] = useState(0);
 
-  // Fetch wins from context
+  // realtime wins
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      if (!ready || !uid) return;
-      const a = await getWins('ticTacToe');
-      const b = await getWins('rockPaperScissors');
-      if (mounted) {
-        setTttWins(a);
-        setRpsWins(b);
-      }
-    })();
-    return () => { mounted = false; };
-  }, [ready, uid, getWins]);
+    if (!ready || !uid) return;
+    // seed current values
+    getWins('ticTacToe').then(setTttWins);
+    getWins('rockPaperScissors').then(setRpsWins);
+    // live listeners
+    const offA = listenWins('ticTacToe', setTttWins);
+    const offB = listenWins('rockPaperScissors', setRpsWins);
+    return () => { offA && offA(); offB && offB(); };
+  }, [ready, uid, getWins, listenWins]);
 
-  // Game list
+  // games
   const games = useMemo(() => [
     { key: 'ticTacToe', title: 'Tic Tac Toe', subtitle: 'Play vs CPU or Local', status: 'Ready', badges: ['Strategy', 'Quick'] },
     { key: 'rockPaperScissors', title: 'Rock, Paper, Scissors', subtitle: 'Best of 5', status: 'Under Construction', badges: ['Coming Soon'] },
@@ -38,7 +35,7 @@ export default function Recreation() {
     { key: 'connect4', title: 'Connect Four', subtitle: 'Line up 4', status: 'Under Construction', badges: ['Coming Soon'] },
   ], []);
 
-  // Render selected game
+  // modal render
   const renderActive = () => {
     if (!active) return null;
     switch (active.key) {
