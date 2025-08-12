@@ -43,9 +43,6 @@ const GetStarted = () => {
                     Sign In
                   </Link>
                 </div>
-                <p className="hero-note">
-                  <small className="text-muted">No credit card required • Free forever plan available</small>
-                </p>
               </div>
             </Col>
             <Col lg={6}>

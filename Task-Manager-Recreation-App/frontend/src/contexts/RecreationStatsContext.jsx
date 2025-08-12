@@ -28,7 +28,7 @@ export function RecreationStatsProvider({ children }) {
   const [winsCache, setWinsCache] = useState({}); // { [gameKey]: number }
   const [ready, setReady] = useState(false);
 
-  // auth state
+  // Auth state
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       setUid(user ? user.uid : null);
@@ -38,13 +38,13 @@ export function RecreationStatsProvider({ children }) {
     return () => unsub();
   }, []);
 
-  // user -> game doc ref
+  // users/{uid}/recreationStats/{gameKey}
   const userGameDocRef = useCallback(
     (gameKey) => (uid ? doc(db, 'users', uid, 'recreationStats', gameKey) : null),
     [uid]
   );
 
-  // ensure doc exists
+  // Ensure the per-game doc exists
   const ensureDoc = useCallback(
     async (gameKey) => {
       const ref = userGameDocRef(gameKey);
@@ -59,7 +59,7 @@ export function RecreationStatsProvider({ children }) {
     [userGameDocRef]
   );
 
-  // read wins (with cache)
+  // Read wins (with a simple cache)
   const getWins = useCallback(
     async (gameKey) => {
       if (!uid) return 0;
@@ -77,7 +77,7 @@ export function RecreationStatsProvider({ children }) {
     [uid, winsCache, ensureDoc]
   );
 
-  // increment wins
+  // Increment wins
   const incrementWins = useCallback(
     async (gameKey) => {
       if (!uid) return;
@@ -86,7 +86,10 @@ export function RecreationStatsProvider({ children }) {
       try {
         await ensureDoc(gameKey); // create if missing
         await updateDoc(ref, { wins: fbIncrement(1), lastUpdated: serverTimestamp() });
-        setWinsCache((prev) => ({ ...prev, [gameKey]: Number(prev[gameKey] ?? 0) + 1 }));
+        setWinsCache((prev) => ({
+          ...prev,
+          [gameKey]: Number(prev[gameKey] ?? 0) + 1,
+        }));
       } catch (err) {
         console.error('incrementWins error:', err);
       }
@@ -94,22 +97,25 @@ export function RecreationStatsProvider({ children }) {
     [uid, userGameDocRef, ensureDoc]
   );
 
-  // realtime wins listener
+  // Realtime wins listener
   const listenWins = useCallback(
     (gameKey, cb) => {
       const ref = userGameDocRef(gameKey);
       if (!ref) return () => {};
-      return onSnapshot(
+      // Best-effort ensure so onSnapshot won't fail on a missing doc
+      ensureDoc(gameKey).catch(() => {});
+      const unsub = onSnapshot(
         ref,
         (snap) => {
           const wins = Number(snap.data()?.wins ?? 0);
           setWinsCache((prev) => ({ ...prev, [gameKey]: wins }));
-          if (cb) cb(wins);
+          if (typeof cb === 'function') cb(wins);
         },
         (err) => console.error('listenWins error:', err)
       );
+      return unsub;
     },
-    [userGameDocRef]
+    [userGameDocRef, ensureDoc]
   );
 
   const value = useMemo(

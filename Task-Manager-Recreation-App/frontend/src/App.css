@@ -1156,3 +1156,52 @@ button.sidebar-logout-btn:hover {
   padding-right: 15px;
   padding-left: 15px;
 }
+
+/* --- Recreation grid slide animation --- */
+.games-grid-page {
+  position: relative;
+  will-change: transform, opacity;
+  touch-action: pan-y; /* keep vertical scroll while allowing horizontal swipe */
+}
+
+.slide-left { animation: slideLeft 280ms ease; }
+.slide-right { animation: slideRight 280ms ease; }
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .slide-left, .slide-right { animation: none; }
+}
+/* --- Recreation grid slide animation --- */
+.games-grid-page {
+  position: relative;
+  will-change: transform, opacity;
+  touch-action: pan-y; /* keep vertical scroll while allowing horizontal swipe */
+}
+
+.slide-left { animation: slideLeft 280ms ease; }
+.slide-right { animation: slideRight 280ms ease; }
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .slide-left, .slide-right { animation: none; }
+}

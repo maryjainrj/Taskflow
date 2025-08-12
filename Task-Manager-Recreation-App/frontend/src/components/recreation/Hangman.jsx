@@ -37,6 +37,27 @@ const Hangman = () => {
   const [ended, setEnded] = useState(false);
   const endedRef = useRef(false);
 
+  // Calculate score based on performance
+  const calculateScore = useCallback((result) => {
+    if (result !== 'won') return 0;
+    
+    let baseScore = 100;
+    baseScore += (MAX_WRONG - wrongGuesses) * 10;
+    baseScore += Math.floor(timeLeft / 10);
+    if (showHint) baseScore = Math.floor(baseScore * 0.7);
+    baseScore += currentWordData.word.length * 5;
+    
+    return Math.max(baseScore, 10);
+  }, [wrongGuesses, timeLeft, showHint, currentWordData.word.length]);
+
+  // Determine difficulty based on word length
+  const getDifficulty = useCallback(() => {
+    const wordLength = currentWordData.word.length;
+    if (wordLength <= 5) return 'easy';
+    if (wordLength <= 8) return 'medium';
+    return 'hard';
+  }, [currentWordData.word.length]);
+
   // Single-run guard helper for StrictMode
   const guardOnce = () => {
     if (endedRef.current) {
@@ -118,30 +139,9 @@ const Hangman = () => {
     } catch (error) {
       console.error('Firestore save error:', error);
     }
-  }, [ready, uid, sessionId, currentWordData, showHint, wrongGuesses, guessed.size, gameStartTime, timeLeft]);
+  }, [ready, uid, sessionId, currentWordData.word, currentWordData.category, currentWordData.hint, showHint, wrongGuesses, guessed.size, gameStartTime, timeLeft, calculateScore, getDifficulty]);
 
-  // Calculate score based on performance
-  const calculateScore = (result) => {
-    if (result !== 'won') return 0;
-    
-    let baseScore = 100;
-    baseScore += (MAX_WRONG - wrongGuesses) * 10;
-    baseScore += Math.floor(timeLeft / 10);
-    if (showHint) baseScore = Math.floor(baseScore * 0.7);
-    baseScore += currentWordData.word.length * 5;
-    
-    return Math.max(baseScore, 10);
-  };
-
-  // Determine difficulty based on word length
-  const getDifficulty = () => {
-    const wordLength = currentWordData.word.length;
-    if (wordLength <= 5) return 'easy';
-    if (wordLength <= 8) return 'medium';
-    return 'hard';
-  };
-
-  const finishGame = async (result) => {
+  const finishGame = useCallback(async (result) => {
     if (!guardOnce()) return;
 
     setGameOver(true);
@@ -161,7 +161,7 @@ const Hangman = () => {
         console.error('Error incrementing hangman wins:', error);
       }
     }
-  };
+  }, [logHangmanGame, ready, uid, incrementWins]);
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -199,7 +199,7 @@ const Hangman = () => {
     if (timeLeft <= 0 && gameActive && !gameOver && !ended) {
       finishGame('timeout');
     }
-  }, [timeLeft, gameActive, gameOver, ended]);
+  }, [timeLeft, gameActive, gameOver, ended, finishGame]);
 
   const renderWord = () => {
     return currentWordData.word.split('').map((letter, idx) => (

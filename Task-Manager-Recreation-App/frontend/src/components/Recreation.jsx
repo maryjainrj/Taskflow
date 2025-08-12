@@ -1,6 +1,7 @@
 import React, { lazy, useEffect, useMemo, useState, Suspense } from 'react';
 import { Row, Col, Card, Button, Badge, ProgressBar } from 'react-bootstrap';
 import GameModal from './recreation/GameModel';
+import GamesGrid from './recreation/GamesGrid';
 import { useRecreationStats } from '../contexts/RecreationStatsContext';
 
 const TicTacToe = lazy(() => import('./recreation/TicTacToe'));
@@ -13,55 +14,54 @@ export default function Recreation() {
   // Wins
   const { getWins, listenWins, ready, uid } = useRecreationStats();
   const [tttWins, setTttWins] = useState(0);
-  const [rpsWins, setRpsWins] = useState(0);
+  const [hangmanWins, setHangmanWins] = useState(0);
   const [winRate, setWinRate] = useState(0);
 
   // Realtime wins
   useEffect(() => {
     if (!ready || !uid) return;
 
-    const fetchWins = async () => {
+    const run = async () => {
       try {
         const ttt = await getWins('ticTacToe');
-        const rps = await getWins('rockPaperScissors');
+        const hm  = await getWins('hangman');
         setTttWins(ttt);
-        setRpsWins(rps);
-        const totalGames = ttt + rps + 10; // Avoid division by zero
-        setWinRate(Math.round((ttt + rps) / totalGames * 100));
-      } catch (error) {
-        console.error('Error fetching wins:', error);
+        setHangmanWins(hm);
+        const total = Math.max(ttt + hm, 1); // avoid zero
+        setWinRate(Math.round(((ttt + hm) / (total + 10)) * 100)); // keep your "buffered" look
+      } catch (e) {
+        console.error('Error fetching wins:', e);
       }
     };
-
-    fetchWins();
+    run();
 
     const offA = listenWins('ticTacToe', setTttWins);
-    const offB = listenWins('rockPaperScissors', setRpsWins);
-    return () => {
-      offA && offA();
-      offB && offB();
-    };
+    const offB = listenWins('hangman', setHangmanWins);
+    return () => { offA && offA(); offB && offB(); };
   }, [ready, uid, getWins, listenWins]);
 
-  // Games
+  // Games - Added new game "Snake"
   const games = useMemo(() => [
     { key: 'ticTacToe', title: 'Tic Tac Toe', subtitle: 'Play vs CPU or Local', status: 'Ready', badges: ['Strategy', 'Quick'] },
+    { key: 'hangman', title: 'Hangman', subtitle: 'Word guessing', status: 'Ready', badges: ['Puzzle', 'Quick'] },
     { key: 'rockPaperScissors', title: 'Rock, Paper, Scissors', subtitle: 'Best of 5', status: 'Under Construction', badges: ['Coming Soon'] },
     { key: 'memory', title: 'Memory Match', subtitle: 'Card pairs', status: 'Under Construction', badges: ['Coming Soon'] },
-    { key: 'hangman', title: 'Hangman', subtitle: 'Word guessing', status: 'Ready', badges: ['Puzzle', 'Quick'] },
-    { key: 'connect4', title: 'Connect Four', subtitle: 'Line up 4', status: 'Under Construction', badges: ['Coming Soon'] },
+    { key: 'snake', title: 'Snake Game', subtitle: 'Classic arcade', status: 'Under Construction', badges: ['Coming Soon', 'Arcade'] },
   ], []);
 
   // Modal render
   const renderActive = () => {
     if (!active) return null;
     switch (active.key) {
-      case 'ticTacToe':
-        return <TicTacToe />;
-      case 'hangman':
-        return <Hangman />;
-      default:
-        return null;
+      case 'ticTacToe': return <TicTacToe />;
+      case 'hangman':  return <Hangman />;
+      default: return null;
+    }
+  };
+
+  const handlePlay = (game) => {
+    if (game.status === 'Ready') {
+      setActive({ key: game.key, title: game.title });
     }
   };
 
@@ -97,20 +97,22 @@ export default function Recreation() {
             </Card.Body>
           </Card>
         </Col>
+
         <Col lg={3} sm={6}>
           <Card className="dashboard-stat-card h-100">
             <Card.Body className="p-3">
               <div className="d-flex justify-content-between align-items-start">
                 <div>
-                  <h3 className="stat-number mb-1">{rpsWins}</h3>
-                  <p className="stat-label text-muted mb-1">RPS Wins</p>
-                  <small className="text-info"><i className="bi bi-hand-thumbs-up me-1" aria-hidden="true"></i>Keep going</small>
+                  <h3 className="stat-number mb-1">{hangmanWins}</h3>
+                  <p className="stat-label text-muted mb-1">Hangman Wins</p>
+                  <small className="text-info"><i className="bi bi-lightbulb me-1" aria-hidden="true"></i>Keep going</small>
                 </div>
-                <div className="stat-icon bg-info"><i className="bi bi-hand-index" aria-hidden="true"></i></div>
+                <div className="stat-icon bg-info"><i className="bi bi-alphabet-uppercase" aria-hidden="true"></i></div>
               </div>
             </Card.Body>
           </Card>
         </Col>
+
         <Col lg={3} sm={6}>
           <Card className="dashboard-stat-card h-100">
             <Card.Body className="p-3">
@@ -118,13 +120,14 @@ export default function Recreation() {
                 <div>
                   <h3 className="stat-number mb-1">{games.length}</h3>
                   <p className="stat-label text-muted mb-1">Games</p>
-                  <small className="text-primary"><i className="bi bi-controller me-1" aria-hidden="true"></i>Ready to play</small>
+                  <small className="text-primary"><i className="bi bi-controller me-1" aria-hidden="true"></i>Total Games</small>
                 </div>
                 <div className="stat-icon bg-primary"><i className="bi bi-collection" aria-hidden="true"></i></div>
               </div>
             </Card.Body>
           </Card>
         </Col>
+
         <Col lg={3} sm={6}>
           <Card className="dashboard-stat-card h-100">
             <Card.Body className="p-3">
@@ -142,57 +145,14 @@ export default function Recreation() {
       </Row>
 
       <Row className="g-4">
-        {/* Games */}
+        {/* Games - Updated to use GamesGrid */}
         <Col lg={8}>
           <Card className="dashboard-card mb-4">
             <Card.Header className="dashboard-card-header">
               <h5 className="mb-0">Available Games</h5>
-              <Button variant="link" size="sm" className="p-0" aria-label="View all games">View all</Button>
             </Card.Header>
             <Card.Body className="p-4">
-              <Row className="g-3">
-                {games.slice(0, 4).map((game) => (
-                  <Col md={6} key={game.key}>
-                    <Card className={`game-card h-100 ${game.status === 'Ready' ? 'game-card-ready' : 'game-card-disabled'}`}>
-                      <Card.Body className="p-3 d-flex flex-column">
-                        <div className="d-flex justify-content-between align-items-start mb-2">
-                          <div className="flex-grow-1">
-                            <h6 className="card-title mb-1">{game.title}</h6>
-                            <p className="card-text text-muted small mb-2">{game.subtitle}</p>
-                          </div>
-                          <Badge bg={game.status === 'Ready' ? 'success' : 'secondary'}>
-                            {game.status === 'Ready' ? 'Ready' : 'Coming Soon'}
-                          </Badge>
-                        </div>
-                        <div className="mb-3">
-                          {game.badges.map((badge, idx) => (
-                            <Badge key={idx} className="me-1 badge-outline" style={{ fontSize: '0.7rem' }}>
-                              {badge}
-                            </Badge>
-                          ))}
-                        </div>
-                        <div className="mt-auto">
-                          {game.status === 'Ready' ? (
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              className="w-100"
-                              onClick={() => setActive({ key: game.key, title: game.title })}
-                              aria-label={`Play ${game.title}`}
-                            >
-                              <i className="bi bi-play-fill me-1" aria-hidden="true"></i>Play Now
-                            </Button>
-                          ) : (
-                            <Button variant="outline-secondary" size="sm" className="w-100" disabled aria-disabled="true">
-                              <i className="bi bi-clock me-1" aria-hidden="true"></i>Coming Soon
-                            </Button>
-                          )}
-                        </div>
-                      </Card.Body>
-                    </Card>
-                  </Col>
-                ))}
-              </Row>
+              <GamesGrid games={games} pageSize={3} onPlay={handlePlay} />
             </Card.Body>
           </Card>
 
@@ -216,19 +176,21 @@ export default function Recreation() {
                     <Badge bg="success">{tttWins}/10</Badge>
                   </div>
                 </div>
+
                 <div className="project-item p-3 d-flex justify-content-between align-items-center">
                   <div className="d-flex align-items-center">
-                    <div className="project-icon bg-info me-3"><i className="bi bi-hand-index" aria-hidden="true"></i></div>
+                    <div className="project-icon bg-info me-3"><i className="bi bi-alphabet-uppercase" aria-hidden="true"></i></div>
                     <div>
-                      <h6 className="mb-1">RPS Champion</h6>
-                      <small className="text-muted">Win 5 matches</small>
+                      <h6 className="mb-1">Hangman Pro</h6>
+                      <small className="text-muted">Win 5 games</small>
                     </div>
                   </div>
                   <div className="d-flex align-items-center">
-                    <ProgressBar now={(rpsWins / 5) * 100} className="me-3" style={{ width: '100px', height: '6px' }} aria-label="RPS progress" />
-                    <Badge bg="info">{rpsWins}/5</Badge>
+                    <ProgressBar now={(hangmanWins / 5) * 100} className="me-3" style={{ width: '100px', height: '6px' }} aria-label="Hangman progress" />
+                    <Badge bg="info">{hangmanWins}/5</Badge>
                   </div>
                 </div>
+
                 <div className="project-item p-3 d-flex justify-content-between align-items-center">
                   <div className="d-flex align-items-center">
                     <div className="project-icon bg-warning me-3"><i className="bi bi-collection" aria-hidden="true"></i></div>

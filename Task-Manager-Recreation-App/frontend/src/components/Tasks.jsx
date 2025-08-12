@@ -249,7 +249,6 @@ const Tasks = () => {
             <div className="sidebar-header">
               <div className="workspace-info">
                 <div className="workspace-name">My Workspace</div>
-                <small className="text-muted">Free plan</small>
               </div>
             </div>
           </div>

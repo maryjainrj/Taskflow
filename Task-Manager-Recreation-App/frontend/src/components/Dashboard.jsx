@@ -131,7 +131,6 @@ const Dashboard = () => {
             <div className="sidebar-header">
               <div className="workspace-info">
                 <div className="workspace-name">My Workspace</div>
-                <small className="text-muted">Free plan</small>
               </div>
             </div>
           </div>
@@ -222,14 +221,15 @@ const Dashboard = () => {
           <div className="dashboard-content">
             {/* Render dashboard content only for /dashboard */}
             {location.pathname === '/dashboard' && (
-              <Container fluid>
+              <Container fluid className="px-4 py-3">
+                {/* Header Section */}
                 <div className="dashboard-header mb-4">
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
-                      <h1 className="dashboard-title">
+                      <h1 className="dashboard-title mb-2">
                         Good morning, {currentUser?.email?.split('@')[0]}!
                       </h1>
-                      <p className="dashboard-subtitle text-muted">
+                      <p className="dashboard-subtitle text-muted mb-0">
                         Here's what's happening with your projects today.
                       </p>
                     </div>
@@ -240,15 +240,16 @@ const Dashboard = () => {
                   </div>
                 </div>
 
-                <Row className="g-4">
-                  <Col lg={3} md={6}>
+                {/* Stats Cards Row */}
+                <Row className="g-3 mb-4">
+                  <Col xl={3} md={6} sm={6}>
                     <Link to="/dashboard/tasks" style={{ textDecoration: 'none', color: 'inherit' }}>
-                      <Card className="dashboard-stat-card">
-                        <Card.Body>
+                      <Card className="dashboard-stat-card h-100">
+                        <Card.Body className="p-3">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h3 className="stat-number">{inProgress + pending}</h3>
-                              <p className="stat-label text-muted">Active Tasks</p>
+                              <h3 className="stat-number mb-1">{inProgress + pending}</h3>
+                              <p className="stat-label text-muted mb-2">Active Tasks</p>
                               <small className="text-success">
                                 <i className="bi bi-arrow-up me-1"></i>
                                 12% from last week
@@ -263,17 +264,17 @@ const Dashboard = () => {
                     </Link>
                   </Col>
 
-                  <Col lg={3} md={6}>
+                  <Col xl={3} md={6} sm={6}>
                     <Link to="/dashboard/recreation" style={{ textDecoration: 'none', color: 'inherit' }}>
-                      <Card className="dashboard-stat-card">
-                        <Card.Body>
+                      <Card className="dashboard-stat-card h-100">
+                        <Card.Body className="p-3">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h3 className="stat-number">5</h3>
-                              <p className="stat-label text-muted">Recreation</p>
+                              <h3 className="stat-number mb-1">5</h3>
+                              <p className="stat-label text-muted mb-2">Recreation</p>
                               <small className="text-info">
                                 <i className="bi bi-arrow-right me-1"></i>
-                                Relax before your next task
+                                Thinking of relaxing?
                               </small>
                             </div>
                             <div className="stat-icon bg-info">
@@ -285,13 +286,33 @@ const Dashboard = () => {
                     </Link>
                   </Col>
 
-                  <Col lg={3} md={6}>
-                    <Card className="dashboard-stat-card">
-                      <Card.Body>
+                  <Col xl={3} md={6} sm={6}>
+                    <Card className="dashboard-stat-card h-100">
+                      <Card.Body className="p-3">
                         <div className="d-flex justify-content-between align-items-start">
                           <div>
-                            <h3 className="stat-number">156</h3>
-                            <p className="stat-label text-muted">Messages</p>
+                            <h3 className="stat-number mb-1">{completedPercentage}%</h3>
+                            <p className="stat-label text-muted mb-2">Completion Rate</p>
+                            <small className="text-success">
+                              <i className="bi bi-arrow-up me-1"></i>
+                              5% improvement than last week
+                            </small>
+                          </div>
+                          <div className="stat-icon bg-success">
+                            <i className="bi bi-graph-up"></i>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+
+                  <Col xl={3} md={6} sm={6}>
+                    <Card className="dashboard-stat-card h-100">
+                      <Card.Body className="p-3">
+                        <div className="d-flex justify-content-between align-items-start">
+                          <div>
+                            <h3 className="stat-number mb-1">156</h3>
+                            <p className="stat-label text-muted mb-2">Messages</p>
                             <small className="text-warning">
                               <i className="bi bi-exclamation-triangle me-1"></i>
                               3 unread
@@ -304,42 +325,25 @@ const Dashboard = () => {
                       </Card.Body>
                     </Card>
                   </Col>
-
-                  <Col lg={3} md={6}>
-                    <Card className="dashboard-stat-card">
-                      <Card.Body>
-                        <div className="d-flex justify-content-between align-items-start">
-                          <div>
-                            <h3 className="stat-number">{completedPercentage}%</h3>
-                            <p className="stat-label text-muted">Completion Rate</p>
-                            <small className="text-success">
-                              <i className="bi bi-arrow-up me-1"></i>
-                              5% improvement
-                            </small>
-                          </div>
-                          <div className="stat-icon bg-success">
-                            <i className="bi bi-graph-up"></i>
-                          </div>
-                        </div>
-                      </Card.Body>
-                    </Card>
-                  </Col>
                 </Row>
 
-                <Row className="g-4 mt-2">
+                {/* Main Content Row */}
+                <Row className="g-3 mb-4">
                   <Col lg={8}>
-                    <Card className="dashboard-card">
-                      <Card.Header className="dashboard-card-header">
-                        <h5 className="mb-0">Recent Tasks</h5>
-                        <Button variant="link" size="sm" as={Link} to="/dashboard/tasks">
-                          View all
-                        </Button>
+                    <Card className="dashboard-card h-100">
+                      <Card.Header className="dashboard-card-header border-bottom">
+                        <div className="d-flex justify-content-between align-items-center">
+                          <h5 className="mb-0">Recent Tasks</h5>
+                          <Button variant="link" size="sm" as={Link} to="/dashboard/tasks" className="text-decoration-none">
+                            View all
+                          </Button>
+                        </div>
                       </Card.Header>
                       <Card.Body className="p-0">
                         <div className="project-list">
                           {recentTasks.length > 0 ? (
                             recentTasks.map((task) => (
-                              <div className="project-item" key={task.id}>
+                              <div className="project-item border-bottom" key={task.id}>
                                 <div className="d-flex align-items-center justify-content-between p-3">
                                   <div className="d-flex align-items-center">
                                     <div className={`project-icon bg-${getBadgeVariant(task.status)} me-3`}>
@@ -369,7 +373,10 @@ const Dashboard = () => {
                               </div>
                             ))
                           ) : (
-                            <div className="p-3 text-muted">No tasks available</div>
+                            <div className="p-4 text-center text-muted">
+                              <i className="bi bi-inbox display-4 mb-3 d-block text-muted opacity-50"></i>
+                              No tasks available
+                            </div>
                           )}
                         </div>
                       </Card.Body>
@@ -377,56 +384,62 @@ const Dashboard = () => {
                   </Col>
 
                   <Col lg={4}>
-                    <Card className="dashboard-card">
-                      <Card.Header className="dashboard-card-header">
-                        <h5 className="mb-0">Task Status Breakdown</h5>
+                    <Card className="dashboard-card h-100">
+                      <Card.Header className="dashboard-card-header border-bottom">
+                        <h5 className="mb-0">Task Status</h5>
                       </Card.Header>
-                      <Card.Body>
-                        <div>
-                          <div className="d-flex justify-content-between mb-2">
-                            <span>Completed ({completed})</span>
-                            <span>{completedPercentage}%</span>
+                      <Card.Body className="p-3">
+                        <div className="mb-4">
+                          <div className="d-flex justify-content-between align-items-center mb-2">
+                            <span className="fw-medium">Completed ({completed})</span>
+                            <span className="text-muted">{completedPercentage}%</span>
                           </div>
-                          <ProgressBar variant="success" now={completedPercentage} className="mb-3" />
+                          <ProgressBar variant="success" now={completedPercentage} className="mb-3" style={{ height: '8px' }} />
 
-                          <div className="d-flex justify-content-between mb-2">
-                            <span>In Progress ({inProgress})</span>
-                            <span>{inProgressPercentage}%</span>
+                          <div className="d-flex justify-content-between align-items-center mb-2">
+                            <span className="fw-medium">In Progress ({inProgress})</span>
+                            <span className="text-muted">{inProgressPercentage}%</span>
                           </div>
-                          <ProgressBar variant="primary" now={inProgressPercentage} className="mb-3" />
+                          <ProgressBar variant="primary" now={inProgressPercentage} className="mb-3" style={{ height: '8px' }} />
 
-                          <div className="d-flex justify-content-between mb-2">
-                            <span>Pending ({pending})</span>
-                            <span>{pendingPercentage}%</span>
+                          <div className="d-flex justify-content-between align-items-center mb-2">
+                            <span className="fw-medium">Pending ({pending})</span>
+                            <span className="text-muted">{pendingPercentage}%</span>
                           </div>
-                          <ProgressBar variant="secondary" now={pendingPercentage} />
+                          <ProgressBar variant="secondary" now={pendingPercentage} style={{ height: '8px' }} />
+                        </div>
+                        
+                        <div className="text-center">
+                          <div className="h4 text-primary mb-1">{total}</div>
+                          <small className="text-muted">Total Tasks</small>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                 </Row>
 
-                <Row className="g-4 mt-2">
+                {/* Bottom Row */}
+                <Row className="g-3">
                   <Col lg={6}>
-                    <Card className="dashboard-card">
-                      <Card.Header className="dashboard-card-header">
+                    <Card className="dashboard-card h-100">
+                      <Card.Header className="dashboard-card-header border-bottom">
                         <h5 className="mb-0">Quick Actions</h5>
                       </Card.Header>
-                      <Card.Body>
+                      <Card.Body className="p-3">
                         <div className="d-grid gap-2">
-                          <Button variant="outline-primary" className="text-start" as={Link} to="/dashboard/tasks">
+                          <Button variant="outline-primary" className="text-start d-flex align-items-center" as={Link} to="/dashboard/tasks">
                             <i className="bi bi-plus-circle me-2"></i>
                             Create New Task
                           </Button>
-                          <Button variant="outline-secondary" className="text-start">
+                          <Button variant="outline-secondary" className="text-start d-flex align-items-center">
                             <i className="bi bi-calendar-plus me-2"></i>
                             Schedule Meeting
                           </Button>
-                          <Button variant="outline-info" className="text-start">
+                          <Button variant="outline-info" className="text-start d-flex align-items-center">
                             <i className="bi bi-upload me-2"></i>
                             Upload Document
                           </Button>
-                          <Button variant="outline-success" className="text-start">
+                          <Button variant="outline-success" className="text-start d-flex align-items-center">
                             <i className="bi bi-people me-2"></i>
                             Invite Team Member
                           </Button>
@@ -436,21 +449,21 @@ const Dashboard = () => {
                   </Col>
 
                   <Col lg={6}>
-                    <Card className="dashboard-card">
-                      <Card.Header className="dashboard-card-header">
+                    <Card className="dashboard-card h-100">
+                      <Card.Header className="dashboard-card-header border-bottom">
                         <h5 className="mb-0">Upcoming Deadlines</h5>
                       </Card.Header>
-                      <Card.Body>
+                      <Card.Body className="p-3">
                         <div className="deadline-list">
                           {upcomingTasks.length > 0 ? (
                             upcomingTasks.map((task) => {
                               const { text, variant } = getDeadlineBadge(task.dueDate);
                               return (
                                 <div
-                                  className="deadline-item d-flex justify-content-between align-items-center py-2"
+                                  className="deadline-item d-flex justify-content-between align-items-center py-2 border-bottom"
                                   key={task.id}
                                 >
-                                  <div>
+                                  <div className="flex-grow-1">
                                     <h6 className="mb-1">{task.title}</h6>
                                     <small className="text-muted">{task.status}</small>
                                   </div>
@@ -459,7 +472,10 @@ const Dashboard = () => {
                               );
                             })
                           ) : (
-                            <div className="p-3 text-muted">No upcoming deadlines</div>
+                            <div className="text-center text-muted py-4">
+                              <i className="bi bi-calendar-check display-4 mb-3 d-block text-muted opacity-50"></i>
+                              No upcoming deadlines
+                            </div>
                           )}
                         </div>
                       </Card.Body>
