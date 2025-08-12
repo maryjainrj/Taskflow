@@ -89,7 +89,7 @@ const root = {
           title: task.title || '',
           description: task.description || '',
           status: task.status || 'Pending',
-          dueDate: task.dueDate, // This should now always have a value
+          dueDate: task.dueDate, 
           priority: task.priority || 'Medium',
           createdAt: task.createdAt?.toISOString(),
           updatedAt: task.updatedAt?.toISOString(),

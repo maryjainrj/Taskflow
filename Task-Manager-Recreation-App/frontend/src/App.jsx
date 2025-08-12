@@ -1,4 +1,3 @@
-// src/App.jsx
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -6,6 +5,7 @@ import GetStarted from './components/GetStarted';
 import Login from './components/auth/Login';
 import Signup from './components/auth/Signup';
 import Dashboard from './components/Dashboard';
+import DashboardHome from './components/DashboardHome';
 import Tasks from './components/Tasks';
 import Recreation from './components/Recreation';
 import PrivateRoute from './components/auth/PrivateRoute';
@@ -31,13 +31,14 @@ const AppContent = () => {
             </PrivateRoute>
           }
         >
-          <Route index element={<div />} />
+        
+          <Route index element={<DashboardHome />} />
           <Route path="tasks" element={<Tasks />} />
           <Route path="recreation" element={<Recreation />} />
         </Route>
 
         {/* Redirects */}
-        <Route path="/home" element={currentUser ? <Navigate to="/dashboard" /> : <Navigate to="/" />} />
+        <Route path="/home" element={currentUser ? <Navigate to="/dashboard" replace /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to={currentUser ? "/dashboard" : "/"} replace />} />
       </Routes>
     </div>

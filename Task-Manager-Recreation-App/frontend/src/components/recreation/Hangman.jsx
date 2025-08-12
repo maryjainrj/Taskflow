@@ -120,7 +120,7 @@ const Hangman = () => {
         word: currentWordData.word,
         category: currentWordData.category,
         hint: currentWordData.hint,
-        result: gameResult, // 'won' | 'lost' | 'timeout'
+        result: gameResult, 
         hintUsed: showHint,
         wrongGuesses: wrongGuesses,
         totalGuesses: guessed.size,

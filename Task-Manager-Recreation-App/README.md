@@ -162,4 +162,4 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-**Built with ❤️ for better workplace productivity and team engagement**
+**Built with love for better workplace productivity and team engagement**

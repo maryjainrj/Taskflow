@@ -38,7 +38,7 @@ body {
   background-color: var(--slack-bg);
 }
 
-/* ===== LANDING PAGE STYLES ===== */
+/* Landing Page Styles */
 .landing-container {
   background: linear-gradient(135deg, var(--slack-primary) 0%, var(--slack-primary-light) 100%);
   min-height: 100vh;
@@ -82,11 +82,12 @@ body {
 .landing-nav-links .btn-light:hover {
   background-color: #f0f0f0;
   transform: translateY(-1px);
+ 
 }
 
 /* Hero Section */
 .hero-section {
-  padding: 0px;
+  padding: 0;
 }
 
 .hero-title {
@@ -140,17 +141,10 @@ body {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-.text-muted {
+.text-muted, .hero-note {
   color: rgb(250, 246, 246);
-}
-
-.hero-note {
   margin-top: 1.5rem;
-  color: rgb(250, 246, 246);
 }
-
-
-
 
 /* Hero Mockup */
 .mockup-container {
@@ -369,26 +363,20 @@ body {
   margin-bottom: 8px;
 }
 
-.footer-links a {
+.footer-links a, .social-links a {
   text-decoration: none;
   transition: opacity 0.3s ease;
 }
 
-.footer-links a:hover {
+.footer-links a:hover, .social-links a:hover {
   opacity: 1 !important;
 }
 
 .social-links a {
   font-size: 1.2rem;
-  text-decoration: none;
-  transition: opacity 0.3s ease;
 }
 
-.social-links a:hover {
-  opacity: 1 !important;
-}
-
-/* ===== AUTH PAGES STYLES ===== */
+/* Auth Pages Styles */
 .auth-container {
   min-height: 100vh;
   background-color: var(--slack-bg);
@@ -499,14 +487,14 @@ body {
   color: var(--slack-text-light);
 }
 
-.auth-link-small {
+.auth-link-small, .auth-link {
   font-size: 0.875rem;
   color: var(--slack-primary);
   text-decoration: none;
   font-weight: 500;
 }
 
-.auth-link-small:hover {
+.auth-link-small:hover, .auth-link:hover {
   color: var(--slack-primary-light);
   text-decoration: underline;
 }
@@ -546,6 +534,7 @@ body {
 .auth-btn-secondary:hover {
   border-color: var(--slack-text-secondary);
   background-color: #f8f8f8;
+  color: var(--slack-text-primary);
 }
 
 .auth-divider {
@@ -575,17 +564,6 @@ body {
   text-align: center;
   margin-top: 24px;
   font-size: 0.9rem;
-}
-
-.auth-link {
-  color: var(--slack-primary);
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.auth-link:hover {
-  color: var(--slack-primary-light);
-  text-decoration: underline;
 }
 
 .auth-checkbox {
@@ -626,7 +604,7 @@ body {
   color: var(--slack-text-primary);
 }
 
-/* ===== DASHBOARD STYLES ===== */
+/* Dashboard Styles */
 .dashboard-container {
   background-color: var(--slack-bg);
   min-height: 100vh;
@@ -637,7 +615,6 @@ body {
   min-height: 100vh;
 }
 
-/* Sidebar */
 .dashboard-sidebar {
   width: 260px;
   background-color: var(--slack-sidebar);
@@ -717,7 +694,6 @@ body {
   margin-right: 4px;
 }
 
-/* Main Content */
 .dashboard-main {
   flex: 1;
   margin-left: 260px;
@@ -749,7 +725,6 @@ body {
   font-size: 1rem;
 }
 
-/* Dashboard Cards */
 .dashboard-card {
   background: white;
   border: none;
@@ -778,7 +753,6 @@ body {
   color: var(--slack-text-primary);
 }
 
-/* Stats Cards */
 .dashboard-stat-card {
   background: white;
   border: none;
@@ -815,7 +789,6 @@ body {
   font-size: 1.25rem;
 }
 
-/* Project List */
 .project-list {
   background: white;
 }
@@ -843,7 +816,6 @@ body {
   font-size: 1.1rem;
 }
 
-/* Activity Feed */
 .activity-list {
   display: flex;
   flex-direction: column;
@@ -878,15 +850,13 @@ body {
   font-size: 0.875rem;
   line-height: 1.4;
 }
-/* Tasks-specific main content */
+
 .tasks-main {
   flex: 1;
   display: flex;
   flex-direction: column;
   background-color: var(--slack-bg);
-  
 }
-
 
 .tasks-content {
   flex: 1;
@@ -895,7 +865,6 @@ body {
   min-height: calc(100vh - 64px);
 }
 
-/* Timeline Styles */
 .timeline-dot {
   width: 12px;
   height: 12px;
@@ -903,7 +872,6 @@ body {
   flex-shrink: 0;
 }
 
-/* Game Category Styles */
 .game-category {
   transition: all 0.3s ease;
   cursor: pointer;
@@ -915,7 +883,6 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-/* Progress Item Styles */
 .progress-item .progress {
   background-color: #e9ecef;
 }
@@ -924,7 +891,6 @@ body {
   transition: width 0.6s ease;
 }
 
-/* Stat Item Styles */
 .stat-item {
   padding: 12px 0;
   border-bottom: 1px solid var(--slack-border);
@@ -934,7 +900,6 @@ body {
   border-bottom: none;
 }
 
-/* Development Status Styles */
 .development-status {
   padding: 20px;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
@@ -942,7 +907,6 @@ body {
   margin-bottom: 20px;
 }
 
-/* Deadline List */
 .deadline-list {
   display: flex;
   flex-direction: column;
@@ -958,7 +922,6 @@ body {
   border-bottom: none;
 }
 
-/* Loading States */
 .loading-container {
   background: linear-gradient(135deg, var(--slack-primary) 0%, var(--slack-primary-light) 100%);
 }
@@ -970,10 +933,6 @@ body {
   min-height: 200px;
 }
 
-
-
-
-/* Logout Button Styles */
 div.sidebar-logout {
   padding: 12px 0 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -999,9 +958,6 @@ button.sidebar-logout-btn:hover {
   text-decoration: none !important;
   border: none !important;
 }
-
-
-
 
 /* Responsive Design */
 @media (max-width: 1200px) {
@@ -1089,23 +1045,13 @@ button.sidebar-logout-btn:hover {
 }
 
 @media (max-width: 576px) {
-  .hero-buttons {
+  .hero-buttons, .cta-buttons {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
   
-  .hero-buttons .btn {
-    width: 100%;
-  }
-  
-  .cta-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .cta-buttons .btn {
+  .hero-buttons .btn, .cta-buttons .btn {
     width: 100%;
   }
   
@@ -1120,11 +1066,7 @@ button.sidebar-logout-btn:hover {
 }
 
 /* Custom Bootstrap Overrides */
-.btn:focus {
-  box-shadow: none;
-}
-
-.form-control:focus {
+.btn:focus, .form-control:focus, .navbar-toggler:focus {
   box-shadow: none;
 }
 
@@ -1137,11 +1079,6 @@ button.sidebar-logout-btn:hover {
   background-color: #e9ecef;
 }
 
-.navbar-toggler:focus {
-  box-shadow: none;
-}
-
-/* Container and Grid Fixes */
 .container-fluid {
   padding-right: 15px;
   padding-left: 15px;
@@ -1157,15 +1094,20 @@ button.sidebar-logout-btn:hover {
   padding-left: 15px;
 }
 
-/* --- Recreation grid slide animation --- */
+/* Recreation Grid Slide Animation */
 .games-grid-page {
   position: relative;
   will-change: transform, opacity;
-  touch-action: pan-y; /* keep vertical scroll while allowing horizontal swipe */
+  touch-action: pan-y;
 }
 
-.slide-left { animation: slideLeft 280ms ease; }
-.slide-right { animation: slideRight 280ms ease; }
+.slide-left {
+  animation: slideLeft 280ms ease;
+}
+
+.slide-right {
+  animation: slideRight 280ms ease;
+}
 
 @keyframes slideLeft {
   from { opacity: 0; transform: translateX(16px); }
@@ -1177,31 +1119,170 @@ button.sidebar-logout-btn:hover {
   to   { opacity: 1; transform: translateX(0); }
 }
 
-/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .slide-left, .slide-right { animation: none; }
-}
-/* --- Recreation grid slide animation --- */
-.games-grid-page {
-  position: relative;
-  will-change: transform, opacity;
-  touch-action: pan-y; /* keep vertical scroll while allowing horizontal swipe */
+  .slide-left, .slide-right {
+    animation: none;
+  }
 }
 
-.slide-left { animation: slideLeft 280ms ease; }
-.slide-right { animation: slideRight 280ms ease; }
-
-@keyframes slideLeft {
-  from { opacity: 0; transform: translateX(16px); }
-  to   { opacity: 1; transform: translateX(0); }
+/* Recreation Theme */
+.recreation-container {
+  background-color: var(--slack-bg) !important;
+  min-height: 100vh !important;
 }
 
-@keyframes slideRight {
-  from { opacity: 0; transform: translateX(-16px); }
-  to   { opacity: 1; transform: translateX(0); }
+.recreation-content {
+  padding: 32px !important;
 }
 
-/* Respect reduced-motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  .slide-left, .slide-right { animation: none; }
+.recreation-game-card {
+  background: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: var(--slack-shadow) !important;
+  transition: all 0.3s ease !important;
+  margin-bottom: 20px !important;
+  position: relative !important;
+}
+
+.recreation-game-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--slack-primary), var(--slack-accent));
+  border-radius: 8px 8px 0 0;
+}
+
+.recreation-game-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--slack-shadow-hover) !important;
+}
+
+.recreation-game-title {
+  color: var(--slack-text-primary) !important;
+  font-weight: 600 !important;
+  font-size: 1.1rem !important;
+}
+
+.recreation-game-subtitle {
+  color: var(--slack-text-secondary) !important;
+  font-size: 0.9rem !important;
+}
+
+.recreation-status-badge {
+  font-size: 0.75rem !important;
+  padding: 4px 8px !important;
+  border-radius: 12px !important;
+  font-weight: 500 !important;
+}
+
+.bg-recreation-success {
+  background-color: var(--slack-accent) !important;
+  color: white !important;
+}
+
+.bg-recreation-warning {
+  background-color: #f59e0b !important;
+  color: white !important;
+}
+
+.bg-recreation-info {
+  background-color: var(--slack-primary) !important;
+  color: white !important;
+}
+
+.recreation-feature-badge {
+  background-color: var(--slack-secondary) !important;
+  color: var(--slack-primary) !important;
+  font-size: 0.7rem !important;
+  padding: 2px 6px !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+}
+
+.btn-recreation-primary {
+  background-color: var(--slack-primary) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600 !important;
+  padding: 8px 16px !important;
+  border-radius: 4px !important;
+  font-size: 0.9rem !important;
+  transition: all 0.3s ease !important;
+}
+
+.btn-recreation-primary:hover {
+  background-color: var(--slack-primary-light) !important;
+  transform: translateY(-1px) !important;
+  color: white !important;
+}
+
+.btn-recreation-secondary {
+  background-color: #6c757d !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 500 !important;
+  padding: 8px 16px !important;
+  border-radius: 4px !important;
+  font-size: 0.9rem !important;
+  transition: all 0.3s ease !important;
+}
+
+.btn-recreation-secondary:hover {
+  background-color: #5a6268 !important;
+  color: white !important;
+}
+
+.recreation-play-btn {
+  background-color: var(--slack-primary) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  transition: all 0.3s ease !important;
+}
+
+.recreation-play-btn:hover {
+  background-color: var(--slack-primary-light) !important;
+  transform: translateY(-1px) !important;
+  color: white !important;
+}
+
+.recreation-play-btn:disabled {
+  background-color: #6c757d !important;
+  color: white !important;
+  transform: none !important;
+}
+
+.recreation-pagination {
+  background: white !important;
+  border-radius: 8px !important;
+  padding: 8px !important;
+  box-shadow: var(--slack-shadow) !important;
+}
+
+.recreation-pagination .page-item .page-link {
+  background: transparent !important;
+  border: 1px solid var(--slack-border) !important;
+  color: var(--slack-text-primary) !important;
+  font-weight: 500 !important;
+  border-radius: 4px !important;
+  margin: 0 2px !important;
+  padding: 6px 12px !important;
+  font-size: 0.875rem !important;
+  transition: all 0.3s ease !important;
+}
+
+.recreation-pagination .page-item.active .page-link {
+  background-color: var(--slack-primary) !important;
+  border-color: var(--slack-primary) !important;
+  color: white !important;
+}
+
+.recreation-pagination .page-item .page-link:hover {
+  background-color: var(--slack-secondary) !important;
+  border-color: var(--slack-primary) !important;
 }

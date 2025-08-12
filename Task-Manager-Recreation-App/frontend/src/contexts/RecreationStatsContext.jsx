@@ -1,6 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
-// Per-user recreation stats with Firestore (wins per game)
-
 import React, {
   createContext,
   useCallback,
@@ -25,7 +22,7 @@ const RecreationStatsContext = createContext(null);
 
 export function RecreationStatsProvider({ children }) {
   const [uid, setUid] = useState(null);
-  const [winsCache, setWinsCache] = useState({}); // { [gameKey]: number }
+  const [winsCache, setWinsCache] = useState({}); 
   const [ready, setReady] = useState(false);
 
   // Auth state
@@ -38,7 +35,7 @@ export function RecreationStatsProvider({ children }) {
     return () => unsub();
   }, []);
 
-  // users/{uid}/recreationStats/{gameKey}
+  
   const userGameDocRef = useCallback(
     (gameKey) => (uid ? doc(db, 'users', uid, 'recreationStats', gameKey) : null),
     [uid]
@@ -59,7 +56,7 @@ export function RecreationStatsProvider({ children }) {
     [userGameDocRef]
   );
 
-  // Read wins (with a simple cache)
+  // Read wins 
   const getWins = useCallback(
     async (gameKey) => {
       if (!uid) return 0;
@@ -102,7 +99,7 @@ export function RecreationStatsProvider({ children }) {
     (gameKey, cb) => {
       const ref = userGameDocRef(gameKey);
       if (!ref) return () => {};
-      // Best-effort ensure so onSnapshot won't fail on a missing doc
+      
       ensureDoc(gameKey).catch(() => {});
       const unsub = onSnapshot(
         ref,

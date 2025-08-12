@@ -189,7 +189,7 @@ const GetStarted = () => {
           <Row>
             <Col md={6}>
               <p className="text-light opacity-75 mb-0">
-                © 2025 TaskFlow. All rights reserved.
+                © 2025 TaskFlow - Developed by Ijas-Swedha-Greeshma-Mary. All rights reserved.
               </p>
             </Col>
             <Col md={6} className="text-md-end">

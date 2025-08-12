@@ -1,4 +1,3 @@
-// src/components/recreation/TicTacToe.jsx
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { Button, Form, Dropdown, ButtonGroup, Badge } from 'react-bootstrap';
 import { useRecreationStats } from '../../contexts/RecreationStatsContext';
@@ -10,25 +9,25 @@ export default function TicTacToe() {
 
   // core state
   const [board, setBoard] = useState(Array(9).fill(null));
-  const [current, setCurrent] = useState('X');           // 'X' or 'O'
-  const [winner, setWinner] = useState(null);            // 'X' | 'O' | 'draw' | null
-  const [winningLine, setWinningLine] = useState(null);  // [a,b,c] when win
+  const [current, setCurrent] = useState('X');          
+  const [winner, setWinner] = useState(null);            
+  const [winningLine, setWinningLine] = useState(null);  
   const [isCpu, setIsCpu] = useState(true);
-  const [isLocked, setIsLocked] = useState(false);       // CPU turn lock
+  const [isLocked, setIsLocked] = useState(false);       
 
   // enhancements
-  const [difficulty, setDifficulty] = useState('normal');        // 'easy' | 'normal' | 'hard'
-  const [startPlayer, setStartPlayer] = useState('X');           // 'X' | 'O'
-  const [history, setHistory] = useState([Array(9).fill(null)]); // time travel
+  const [difficulty, setDifficulty] = useState('normal');        
+  const [startPlayer, setStartPlayer] = useState('X');          
+  const [history, setHistory] = useState([Array(9).fill(null)]); 
   const [step, setStep] = useState(0);
   const [score, setScore] = useState({ x: 0, o: 0, draws: 0 });
 
-  // local 2‑player names
+  // local 2 player names
   const [xName, setXName] = useState('');
   const [oName, setOName] = useState('');
   const [namesLocked, setNamesLocked] = useState(false);
 
-  // end-of-round guard (state + ref for StrictMode double-invoke protection)
+  
   const [ended, setEnded] = useState(false);
   const endedRef = useRef(false);
 
@@ -58,7 +57,7 @@ export default function TicTacToe() {
 
   const emptyIndices = (b) => b.map((v, i) => (v ? null : i)).filter((x) => x !== null);
 
-  // ---------- CPU logic ----------
+// cpu logic
   const cpuEasy = useCallback((b) => {
     const empties = emptyIndices(b);
     if (!empties.length) return null;
@@ -111,7 +110,7 @@ export default function TicTacToe() {
     return cpuNormal(b);
   }, [difficulty, cpuEasy, cpuNormal, cpuHard]);
 
-  // ---------- Firestore log (2‑player only) ----------
+  // Firestore log (2‑player only) 
   const logLocalMatch = useCallback(async (result) => {
     if (isCpu || !namesLocked) return;
     try {
@@ -119,7 +118,7 @@ export default function TicTacToe() {
         uid: auth.currentUser?.uid ?? null,
         xName: xName.trim() || 'Player X',
         oName: oName.trim() || 'Player O',
-        winner: result,               // 'X' | 'O' | 'draw'
+        winner: result,               
         finishedAt: serverTimestamp(),
         mode: 'local-2p',
       });
@@ -136,9 +135,9 @@ export default function TicTacToe() {
     return true;
   };
 
-  // ---------- Moves ----------
+  // Moves
   const finishRound = async (result, finalBoard) => {
-    if (!guardOnce()) return; // ensure runs only once in StrictMode
+    if (!guardOnce()) return; 
 
     setWinner(result);
     setWinningLine(result !== 'draw' ? getWinningLine(finalBoard) : null);
@@ -157,7 +156,7 @@ export default function TicTacToe() {
   const applyHumanMove = async (i) => {
     if (winner || ended || board[i] || (isCpu && isLocked)) return;
 
-    const symbol = isCpu ? 'X' : current; // vs CPU, human is X
+    const symbol = isCpu ? 'X' : current; 
 
     const next = board.slice(); next[i] = symbol;
     const w = checkWinner(next);
@@ -252,7 +251,6 @@ export default function TicTacToe() {
   useEffect(() => {
     if (!isCpu || winner || ended) return;
     if (current === 'O' && !isLocked && step === 0) triggerCpu(board);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCpu, current, winner, isLocked, step, ended]);
 
   const nameLabelX = isCpu ? 'You (X)' : (xName?.trim() || 'Player X');
