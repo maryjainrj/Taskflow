@@ -16,7 +16,7 @@ const TaskList = ({
 }) => {
   return (
     <div style={{ background: 'white', borderRadius: '8px', overflow: 'hidden', boxShadow: 'none', border: '1px solid #e5e7eb' }}>
-      {/* Header Section */}
+      {}
       <div style={{ 
         padding: '20px 24px', 
         borderBottom: '1px solid #f3f4f6',
